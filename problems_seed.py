@@ -1,20 +1,22 @@
-"""Starter coding problems for the practice platform.
+"""Coding problems seeder (70 problems across DSA, Web Development, and Machine Learning).
 
-Each problem is plain data. Expected outputs are never typed in: load_problems() runs the
-reference `solution` on every test input, so the stored answers always agree with it.
-
-To add a problem, append a dict to PROBLEMS and run `python seed.py` again. Only new slugs
-are inserted, so it is safe to run as often as you like."""
+Each problem is plain data. Expected outputs are computed by running the reference `solution`
+on every test input, so the stored answers always agree with it."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import random
 import subprocess
 import sys
 from collections import Counter
 
+from content.problems_dsa_1 import PROBLEMS_DSA_1
+from content.problems_dsa_2 import PROBLEMS_DSA_2
+from content.problems_dsa_3 import PROBLEMS_DSA_3
+from content.problems_web_ml import PROBLEMS_WEB_ML
 from curriculum import UNIT_NAMES
 
 
-# ---------------------------------------------------------------- test generators
+# ---------------------------------------------------------------- starter test generators
 
 def _count_pairs(nums, target):
     """How many position pairs i < j add up to target (counted from value frequencies)."""
@@ -34,8 +36,7 @@ def _two_sum_input(n, target, nums):
 
 
 def _two_sum_generated(seed, n):
-    """n distinct numbers with exactly one pair adding up to the target.
-    Every number except q is below target/2, so no other pair can reach the target."""
+    """n distinct numbers with exactly one pair adding up to the target."""
     rng = random.Random(seed)
     target = rng.randint(10, 10 ** 9)
     p = rng.randint(target - 10 ** 9, (target - 1) // 2)
@@ -73,10 +74,11 @@ _BIG_BALANCED = _random_balanced(7, 100000)
 _BIG_BALANCED_2 = _random_balanced(11, 99998)
 
 
-# ---------------------------------------------------------------- the problems
+# ---------------------------------------------------------------- starter 5 problems
 
-PROBLEMS = [
+STARTER_PROBLEMS = [
     {
+        'topic_slug': 'programming-basics-complexity',
         'slug': 'sum-of-digits',
         'title': 'Sum of Digits',
         'difficulty': 'Easy',
@@ -126,6 +128,7 @@ PROBLEMS = [
                          '123456789\n', '1010101\n', '7000007\n'],
     },
     {
+        'topic_slug': 'recursion-backtracking',
         'slug': 'factorial-recursive',
         'title': 'Factorial with Recursion',
         'difficulty': 'Easy',
@@ -175,6 +178,7 @@ PROBLEMS = [
         'hidden_tests': ['1\n', '2\n', '3\n', '7\n', '12\n', '15\n', '17\n', '18\n'],
     },
     {
+        'topic_slug': 'hashing-frequency-maps',
         'slug': 'two-sum',
         'title': 'Two Sum',
         'difficulty': 'Easy',
@@ -245,10 +249,11 @@ PROBLEMS = [
             _two_sum_generated(1, 10),
             _two_sum_generated(2, 200),
             _two_sum_generated(3, 5000),
-            _two_sum_generated(4, 100000),   # a double loop is far too slow here
+            _two_sum_generated(4, 100000),
         ],
     },
     {
+        'topic_slug': 'stacks-queues',
         'slug': 'valid-parentheses',
         'title': 'Balanced Brackets',
         'difficulty': 'Easy',
@@ -312,10 +317,11 @@ PROBLEMS = [
             _BIG_BALANCED + '\n',
             _BIG_BALANCED_2 + '\n',
             '(' * 100000 + '\n',
-            _BIG_BALANCED[:-1] + '(\n',      # balanced except for the very last character
+            _BIG_BALANCED[:-1] + '(\n',
         ],
     },
     {
+        'topic_slug': 'programming-basics-complexity',
         'slug': 'fizzbuzz',
         'title': 'Fizz and Buzz',
         'difficulty': 'Easy',
@@ -367,8 +373,8 @@ PROBLEMS = [
     },
 ]
 
+PROBLEMS = STARTER_PROBLEMS + PROBLEMS_DSA_1 + PROBLEMS_DSA_2 + PROBLEMS_DSA_3 + PROBLEMS_WEB_ML
 
-# ---------------------------------------------------------------- loading into the database
 
 def expected_output(solution, test_input):
     """Run the reference solution on one input and return what it prints."""
@@ -380,18 +386,48 @@ def expected_output(solution, test_input):
 
 
 def load_problems(cur):
-    """Insert every problem whose slug is not in the database yet. Returns how many were added."""
-    added = 0
+    """Insert new problems and link topic_ids. Returns how many problems were added."""
+    cur.execute('SELECT slug, topic_id FROM topics')
+    topic_ids = {r['slug']: r['topic_id'] for r in cur.fetchall() if r.get('slug')}
+
+    cur.execute('SELECT slug, problem_id, topic_id FROM problems')
+    existing = {r['slug']: r for r in cur.fetchall()}
+
+    to_insert = []
     for p in PROBLEMS:
-        cur.execute('SELECT problem_id FROM problems WHERE slug=%s', (p['slug'],))
-        if cur.fetchall():
+        tid = topic_ids.get(p.get('topic_slug'))
+        if p['slug'] in existing:
+            if tid and existing[p['slug']].get('topic_id') != tid:
+                cur.execute('UPDATE problems SET topic_id=%s WHERE problem_id=%s',
+                            (tid, existing[p['slug']]['problem_id']))
             continue
+        to_insert.append((p, tid))
+
+    if not to_insert:
+        return 0
+
+    # Precompute expected outputs in parallel across subprocesses for fast seeding
+    jobs = []
+    for idx, (p, _) in enumerate(to_insert):
+        tests = [(t, True) for t in p['public_tests']] + [(t, False) for t in p['hidden_tests']]
+        for ordinal, (text, is_public) in enumerate(tests, 1):
+            jobs.append((idx, ordinal, is_public, p['solution'], text))
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        outputs = list(pool.map(lambda j: expected_output(j[3], j[4]), jobs))
+
+    outputs_by_problem = {}
+    for (idx, ordinal, is_public, _, text), exp in zip(jobs, outputs):
+        outputs_by_problem.setdefault(idx, []).append((ordinal, is_public, text, exp))
+
+    added = 0
+    for idx, (p, tid) in enumerate(to_insert):
         cur.execute(
-            'INSERT INTO problems (slug, title, difficulty, pattern, est_minutes, levels, companies, '
+            'INSERT INTO problems (topic_id, slug, title, difficulty, pattern, est_minutes, levels, companies, '
             'statement, input_format, output_format, constraints_text, examples_json, hints_json, '
             'discussion_json, editorial, solution_code, time_limit_ms, memory_limit_mb) '
-            'VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
-            (p['slug'], p['title'], p['difficulty'], p['pattern'], p['est_minutes'],
+            'VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+            (tid, p['slug'], p['title'], p['difficulty'], p['pattern'], p['est_minutes'],
              ','.join(p['levels']), ', '.join(p['companies']), p['statement'],
              p['input_format'], p['output_format'], '\n'.join(p['constraints']),
              json.dumps(p['examples']), json.dumps(p['hints']), json.dumps(p['discussion']),
@@ -402,10 +438,20 @@ def load_problems(cur):
             cur.execute('INSERT INTO problem_tracks (problem_id, track, unit_no, unit_name, priority, seq) '
                         'VALUES (%s,%s,%s,%s,%s,%s)',
                         (pid, track, unit, UNIT_NAMES[track][unit], priority, seq))
-        tests = [(t, True) for t in p['public_tests']] + [(t, False) for t in p['hidden_tests']]
-        for ordinal, (text, is_public) in enumerate(tests, 1):
+        for ordinal, is_public, text, exp in outputs_by_problem[idx]:
             cur.execute('INSERT INTO test_cases (problem_id, ordinal, is_public, input_text, expected_text) '
                         'VALUES (%s,%s,%s,%s,%s)',
-                        (pid, ordinal, is_public, text, expected_output(p['solution'], text)))
+                        (pid, ordinal, is_public, text, exp))
         added += 1
     return added
+
+
+
+# More problems live in their own modules and are added here.
+from problems_batch1 import PROBLEMS as _BATCH1  # noqa: E402
+PROBLEMS.extend(_BATCH1)
+from problems_batch2 import PROBLEMS as _BATCH2  # noqa: E402
+PROBLEMS.extend(_BATCH2)
+
+# If two modules define the same slug, the later definition wins, so the batches replace older drafts.
+PROBLEMS[:] = list({p['slug']: p for p in PROBLEMS}.values())

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyPath — Practice problems</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap wrap-wide">
+    <a class="wordmark" href="{{ url_for('index') }}">Study<span>Path</span></a>
+    {% include '_nav.html' %}
+  </div>
+</header>
+
+<main class="wrap wrap-wide">
+  <div class="dash-head">
+    <div class="eyebrow-line">PRACTICE</div>
+    <h1>Problems</h1>
+    <p>Write the code here, run it against the examples, then submit it against hidden tests.
+       Supported languages: Python, C++, Java and JavaScript.</p>
+  </div>
+
+  <div class="filters">
+    <input type="search" id="filterText" placeholder="Search by title or pattern" aria-label="Search problems">
+    <div class="pill-group" id="filterDifficulty">
+      <button type="button" class="pill selected" data-value="">All</button>
+      <button type="button" class="pill" data-value="Easy">Easy</button>
+      <button type="button" class="pill" data-value="Medium">Medium</button>
+      <button type="button" class="pill" data-value="Hard">Hard</button>
+    </div>
+  </div>
+
+  {% if problems %}
+  <table class="problem-table" id="problemTable">
+    <thead>
+      <tr><th>Problem</th><th>Difficulty</th><th>Pattern</th><th class="num">Time</th></tr>
+    </thead>
+    <tbody>
+    {% for q in problems %}
+      <tr data-difficulty="{{ q.difficulty }}"
+          data-text="{{ (q.title ~ ' ' ~ q.pattern)|lower }}">
+        <td>
+          <a href="{{ url_for('problems.workspace', slug=q.slug) }}">{{ q.title }}</a>
+          {% if q.companies %}<div class="soft small">Commonly reported: {{ q.companies }}</div>{% endif %}
+        </td>
+        <td><span class="badge diff-{{ q.difficulty|lower }}">{{ q.difficulty }}</span></td>
+        <td>{{ q.pattern }}</td>
+        <td class="num">{{ q.est_minutes }} min</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="soft" id="noMatch" hidden>No problems match that filter.</p>
+  {% else %}
+  <p class="soft">No problems loaded yet. Run <code>python seed.py</code> first.</p>
+  {% endif %}
+</main>
+
+<script>
+(function () {
+  const rows = [...document.querySelectorAll('#problemTable tbody tr')];
+  const text = document.getElementById('filterText');
+  const group = document.getElementById('filterDifficulty');
+  const none = document.getElementById('noMatch');
+  let difficulty = '';
+  function apply() {
+    const q = text.value.trim().toLowerCase();
+    let shown = 0;
+    rows.forEach(r => {
+      const ok = (!difficulty || r.dataset.difficulty === difficulty) && (!q || r.dataset.text.includes(q));
+      r.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (none) none.hidden = shown !== 0 || rows.length === 0;
+  }
+  text.addEventListener('input', apply);
+  group.addEventListener('click', e => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    group.querySelectorAll('.pill').forEach(p => p.classList.remove('selected'));
+    btn.classList.add('selected');
+    difficulty = btn.dataset.value;
+    apply();
+  });
+})();
+</script>
+</body>
+</html>

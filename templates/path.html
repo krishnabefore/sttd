@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ path.name }}'s roadmap — StudyPath</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/planner.css') }}">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap wrap-wide">
+    <a class="wordmark" href="{{ url_for('index') }}">Study<span>Path</span></a>
+    {% include '_nav.html' %}
+  </div>
+</header>
+
+<main class="wrap wrap-wide">
+  <div class="dash-head">
+    <div class="eyebrow-line">YOUR ROADMAP</div>
+    <h1>{{ path.name }}'s {{ view.track.title|lower }}</h1>
+    <p>{{ view.track.blurb }}</p>
+  </div>
+
+  <div class="path-chips">
+    <span class="chip">{{ path.level }}</span>
+    <span class="chip">{{ path.deadline_days }} days, until {{ view.end_date.strftime('%d %b %Y') }}</span>
+    <span class="chip">{{ path.minutes_per_day|duration }} a day</span>
+    <span class="chip">{{ path.language }}</span>
+    {% if view.has_review %}<span class="chip chip-soft">a review day every 7th day</span>{% endif %}
+  </div>
+
+  {% if path.plan_note %}<p class="notice">{{ path.plan_note }}</p>{% endif %}
+
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill" style="width: {{ view.percent }}%"></div></div>
+    <div class="progress-label">{{ view.solved }} of {{ view.total }} problems solved
+      &middot; {{ view.planned_minutes|duration }} of practice planned</div>
+  </div>
+
+  <!-- ============ today ============ -->
+  <section class="today-card" aria-labelledby="todayHead">
+    <div class="today-top">
+      <h2 id="todayHead">Today <span class="soft">&middot; day {{ view.today_no }}</span></h2>
+      {% if view.today == 'work' %}<span class="soft small">{{ view.today_minutes|duration }} planned</span>{% endif %}
+    </div>
+    {% if view.today == 'work' %}
+      <ul class="task-list">
+        {% for e in view.today_entries %}
+        <li class="task {{ 'task-done' if e.status == 'solved' }}">
+          <a href="{{ url_for('problems.workspace', slug=e.slug, path=path.path_id) }}">{{ e.title }}</a>
+          <span class="badge diff-{{ e.difficulty|lower }}">{{ e.difficulty }}</span>
+          <span class="soft small">{{ e.pattern }} &middot; about {{ e.est_minutes }} min</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% elif view.today == 'review' %}
+      <p>Today is a review day. Redo a problem that felt hard this week, or read an article in
+         <a href="{{ url_for('tutorials.learn_index') }}">Learn</a> that matches what you practised.</p>
+    {% elif view.today == 'finished' %}
+      <p>You have reached the end of this roadmap. Look back over the weeks below, and start a new
+         roadmap when you are ready for the next goal.</p>
+    {% else %}
+      <p>Nothing is planned for today. Use the time to revise earlier problems.</p>
+    {% endif %}
+  </section>
+
+  <!-- ============ week by week ============ -->
+  <h2 class="section-title">Week by week</h2>
+  {% for w in view.weeks %}
+  <details class="week" {{ 'open' if w.current }}>
+    <summary>
+      <span class="week-name">Week {{ w.week }}</span>
+      <span class="soft small">{{ w.count }} problem{{ '' if w.count == 1 else 's' }} &middot; {{ w.minutes|duration }}
+        {% if w.solved %}&middot; {{ w.solved }} solved{% endif %}</span>
+      {% if w.current %}<span class="now-tag">this week</span>{% endif %}
+    </summary>
+    <ol class="days">
+      {% for d in w.days %}
+      <li class="day {{ 'day-today' if d.today }} {{ 'day-review' if d.review }}">
+        <div class="day-head">
+          <span class="day-no">Day {{ d.day }}</span>
+          <span class="soft small">{{ d.date.strftime('%a %d %b') }}</span>
+          {% if d.today %}<span class="now-tag">today</span>{% endif %}
+          {% if d.minutes %}<span class="soft small day-min">{{ d.minutes|duration }}</span>{% endif %}
+        </div>
+        {% if d.review %}
+          <div class="soft">Review and catch-up day</div>
+        {% elif d.entries %}
+          <ul class="task-list">
+            {% for e in d.entries %}
+            <li class="task {{ 'task-done' if e.status == 'solved' }}">
+              <a href="{{ url_for('problems.workspace', slug=e.slug, path=path.path_id) }}">{{ e.title }}</a>
+              <span class="badge diff-{{ e.difficulty|lower }}">{{ e.difficulty }}</span>
+              {% if e.priority_label %}<span class="chip chip-soft">{{ e.priority_label }}</span>{% endif %}
+              <span class="soft small">{{ e.unit_name or e.pattern }} &middot; {{ e.est_minutes }} min</span>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="soft small">Free day</div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+  </details>
+  {% endfor %}
+
+  {% if view.backlog %}
+  <details class="week backlog">
+    <summary>
+      <span class="week-name">Backlog</span>
+      <span class="soft small">{{ view.backlog|length }} problem{{ '' if view.backlog|length == 1 else 's' }} that did not fit</span>
+    </summary>
+    <ul class="task-list backlog-list">
+      {% for e in view.backlog %}
+      <li class="task">
+        <a href="{{ url_for('problems.workspace', slug=e.slug, path=path.path_id) }}">{{ e.title }}</a>
+        <span class="badge diff-{{ e.difficulty|lower }}">{{ e.difficulty }}</span>
+        <span class="soft small">{{ e.unit_name or e.pattern }} &middot; {{ e.est_minutes }} min</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+
+  <p class="soft small bookmark-note">There are no accounts yet. Bookmark this page: this link is how you get back to your roadmap.
+    <a href="{{ url_for('planner.start') }}">Build a different roadmap</a>.</p>
+</main>
+</body>
+</html>

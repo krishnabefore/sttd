@@ -7,13 +7,12 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-
 <header class="masthead">
   <div class="wrap">
     <a class="wordmark" href="{{ url_for('index') }}">Study<span>Path</span></a>
+    <a class="tagline" href="{{ url_for('problems.problem_list') }}">Practice problems &rarr;</a>
   </div>
 </header>
-
 <main class="wrap">
   <div class="dash-head">
     <div class="eyebrow-line">{{ plan.learner|upper }} · {{ plan.education|upper }} · {{ plan.subject|upper }} · {{ plan.level|upper }} · {{ plan.hours_per_week }} HRS/WEEK</div>

@@ -3,13 +3,18 @@ import re
 from flask import Flask, render_template, request, redirect, url_for, jsonify, flash
 from db import query
 from recommender import LEVELS, rank_courses, assign_weeks, grade_quiz, plan_progress
+from problems import bp as problems_bp
+from tutorials import bp as tutorials_bp
+from planner import bp as planner_bp
 
 BUDGETS = ('Free only', 'Paid okay', 'No preference')
 EDUCATION = ('High School', '11th', '12th', 'BTech', 'BCA', 'Other')
 
 app = Flask(__name__)
 app.secret_key = 'change-me-before-deploying'
-
+app.register_blueprint(tutorials_bp)   # /learn, the theory articles
+app.register_blueprint(problems_bp)
+app.register_blueprint(planner_bp)   # /start (the wizard) and /path/<id> (the roadmap)
 
 @app.route('/')
 def index():

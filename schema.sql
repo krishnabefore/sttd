@@ -3,16 +3,36 @@ USE studypath;
 
 CREATE TABLE IF NOT EXISTS subjects (
   subject_id INT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) NOT NULL UNIQUE
+  slug VARCHAR(100) NULL UNIQUE,
+  name VARCHAR(100) NOT NULL UNIQUE,
+  description VARCHAR(300) NOT NULL DEFAULT '',
+  sort_order INT NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS topics (
   topic_id INT AUTO_INCREMENT PRIMARY KEY,
   subject_id INT NOT NULL,
+  slug VARCHAR(120) NULL UNIQUE,
   name VARCHAR(150) NOT NULL,
+  summary VARCHAR(300) NOT NULL DEFAULT '',
+  difficulty VARCHAR(20) NOT NULL DEFAULT 'Beginner',
   sequence_order INT NOT NULL,
   est_hours INT NOT NULL,
   FOREIGN KEY (subject_id) REFERENCES subjects(subject_id) ON DELETE CASCADE
+);
+
+-- Rich GeeksforGeeks-style theory articles (one per topic).
+CREATE TABLE IF NOT EXISTS articles (
+  article_id INT AUTO_INCREMENT PRIMARY KEY,
+  topic_id INT NOT NULL UNIQUE,
+  title VARCHAR(200) NOT NULL,
+  reading_minutes INT NOT NULL DEFAULT 8,
+  overview TEXT NOT NULL,
+  body_markdown MEDIUMTEXT NOT NULL,
+  complexity_json TEXT NOT NULL,
+  code_examples_json MEDIUMTEXT NOT NULL,
+  key_takeaways_json TEXT NOT NULL,
+  FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS courses (
@@ -29,7 +49,7 @@ CREATE TABLE IF NOT EXISTS courses (
   FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE
 );
 
--- Practice problems for a topic (LeetCode-style where one exists, otherwise a small task).
+-- Legacy practice links for a topic.
 CREATE TABLE IF NOT EXISTS questions (
   question_id INT AUTO_INCREMENT PRIMARY KEY,
   topic_id INT NOT NULL,
@@ -49,10 +69,11 @@ CREATE TABLE IF NOT EXISTS quiz_questions (
   option_c VARCHAR(200) NOT NULL,
   option_d VARCHAR(200) NOT NULL,
   correct_option CHAR(1) NOT NULL,
+  explanation VARCHAR(400) NOT NULL DEFAULT '',
   FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE
 );
 
--- Who the plan belongs to. No login: name and education level are stored per plan.
+-- Legacy StudyPath learners & plans (kept for backward compatibility).
 CREATE TABLE IF NOT EXISTS learners (
   learner_id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
@@ -73,7 +94,6 @@ CREATE TABLE IF NOT EXISTS study_plans (
   FOREIGN KEY (subject_id) REFERENCES subjects(subject_id)
 );
 
--- Course checklist ("I watched this"). Optional: topic completion comes from the quiz.
 CREATE TABLE IF NOT EXISTS plan_items (
   item_id INT AUTO_INCREMENT PRIMARY KEY,
   plan_id INT NOT NULL,
@@ -84,7 +104,6 @@ CREATE TABLE IF NOT EXISTS plan_items (
   FOREIGN KEY (course_id) REFERENCES courses(course_id)
 );
 
--- One row per (plan, topic) once the learner has attempted that topic's quiz.
 CREATE TABLE IF NOT EXISTS topic_progress (
   progress_id INT AUTO_INCREMENT PRIMARY KEY,
   plan_id INT NOT NULL,
@@ -98,12 +117,13 @@ CREATE TABLE IF NOT EXISTS topic_progress (
 );
 
 -- =====================================================================
--- Coding practice platform
+-- Coding practice platform & unified planner
 -- =====================================================================
 
 -- One row per coding problem. Examples, hints and discussion notes are stored as JSON text.
 CREATE TABLE IF NOT EXISTS problems (
   problem_id INT AUTO_INCREMENT PRIMARY KEY,
+  topic_id INT NULL,
   slug VARCHAR(80) NOT NULL UNIQUE,
   title VARCHAR(150) NOT NULL,
   difficulty VARCHAR(10) NOT NULL,
@@ -121,7 +141,8 @@ CREATE TABLE IF NOT EXISTS problems (
   editorial TEXT NOT NULL,
   solution_code TEXT NOT NULL,
   time_limit_ms INT NOT NULL DEFAULT 2000,
-  memory_limit_mb INT NOT NULL DEFAULT 256
+  memory_limit_mb INT NOT NULL DEFAULT 256,
+  FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE SET NULL
 );
 
 -- Where a problem sits in each goal track: unit, priority (1 core, 2 important, 3 stretch), order.
@@ -148,7 +169,7 @@ CREATE TABLE IF NOT EXISTS test_cases (
   FOREIGN KEY (problem_id) REFERENCES problems(problem_id) ON DELETE CASCADE
 );
 
--- A learner's personalised roadmap. No login: the path id in the URL is the key.
+-- A learner's personalised unified roadmap. No login: the path id in the URL/session is the key.
 CREATE TABLE IF NOT EXISTS paths (
   path_id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
@@ -156,13 +177,15 @@ CREATE TABLE IF NOT EXISTS paths (
   level VARCHAR(20) NOT NULL,
   goal VARCHAR(40) NOT NULL,
   track VARCHAR(20) NOT NULL,
+  subject_id INT NULL,
   language VARCHAR(20) NOT NULL,
   deadline_days INT NOT NULL,
   minutes_per_day INT NOT NULL,
   start_date VARCHAR(10) NOT NULL,
   last_replan_day INT NOT NULL DEFAULT 0,
   plan_note TEXT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (subject_id) REFERENCES subjects(subject_id) ON DELETE SET NULL
 );
 
 -- The day-by-day schedule. status: pending (scheduled), done (solved), backlog (parked to protect the deadline).
@@ -177,7 +200,29 @@ CREATE TABLE IF NOT EXISTS path_items (
   solved_at VARCHAR(19) NULL,
   UNIQUE KEY one_item_per_problem (path_id, problem_id),
   FOREIGN KEY (path_id) REFERENCES paths(path_id) ON DELETE CASCADE,
-  FOREIGN KEY (problem_id) REFERENCES problems(problem_id)
+  FOREIGN KEY (problem_id) REFERENCES problems(problem_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS article_progress (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  path_id INT NOT NULL,
+  topic_id INT NOT NULL,
+  read_at VARCHAR(19) NOT NULL,
+  UNIQUE KEY one_article_per_path (path_id, topic_id),
+  FOREIGN KEY (path_id) REFERENCES paths(path_id) ON DELETE CASCADE,
+  FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS path_topic_progress (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  path_id INT NOT NULL,
+  topic_id INT NOT NULL,
+  best_score INT NOT NULL DEFAULT 0,
+  passed BOOLEAN NOT NULL DEFAULT FALSE,
+  completed_at VARCHAR(19) NULL,
+  UNIQUE KEY one_quiz_per_path (path_id, topic_id),
+  FOREIGN KEY (path_id) REFERENCES paths(path_id) ON DELETE CASCADE,
+  FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS submissions (
@@ -193,7 +238,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   memory_mb DECIMAL(8,1) NULL,
   created_at VARCHAR(19) NOT NULL,
   FOREIGN KEY (path_id) REFERENCES paths(path_id) ON DELETE CASCADE,
-  FOREIGN KEY (problem_id) REFERENCES problems(problem_id)
+  FOREIGN KEY (problem_id) REFERENCES problems(problem_id) ON DELETE CASCADE
 );
 
 -- The learner's private notes on a problem (autosaved from the workspace).
@@ -205,5 +250,5 @@ CREATE TABLE IF NOT EXISTS problem_notes (
   updated_at VARCHAR(19) NOT NULL,
   UNIQUE KEY one_note_per_problem (path_id, problem_id),
   FOREIGN KEY (path_id) REFERENCES paths(path_id) ON DELETE CASCADE,
-  FOREIGN KEY (problem_id) REFERENCES problems(problem_id)
+  FOREIGN KEY (problem_id) REFERENCES problems(problem_id) ON DELETE CASCADE
 );

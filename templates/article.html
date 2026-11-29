@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ art.title }} — StudyPath</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theory.css') }}">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap wrap-wide">
+    <a class="wordmark" href="{{ url_for('index') }}">Study<span>Path</span></a>
+    {% include '_nav.html' %}
+  </div>
+</header>
+
+<div class="article-layout">
+
+  <!-- ============ left: chapters ============ -->
+  <aside class="sidebar">
+    <details class="sidebar-box" open>
+      <summary>{{ section.title }}</summary>
+      {% for g in groups %}
+      <div class="unit-label">{{ g.unit }}</div>
+      <ul class="chapters">
+        {% for a in g.articles %}
+        <li>
+          <a href="{{ url_for('tutorials.article', section=section.slug, slug=a.slug) }}"
+             {% if a.slug == art.slug %}class="current" aria-current="page"{% endif %}>{{ a.title }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+    </details>
+  </aside>
+
+  <!-- ============ middle: the article ============ -->
+  <main class="article">
+    <div class="crumbs">
+      <a href="{{ url_for('tutorials.learn_index') }}">Learn</a> &rsaquo;
+      <a href="{{ url_for('tutorials.section_home', section=section.slug) }}">{{ section.title }}</a>
+    </div>
+    <h1>{{ art.title }}</h1>
+    <div class="article-meta">
+      <span class="chip">{{ art.level }}</span>
+      <span class="chip">{{ art.minutes }} min read</span>
+      <span class="chip">Chapter {{ position }} of {{ total }}</span>
+    </div>
+    <p class="lede">{{ art.summary }}</p>
+
+    {% for b in blocks %}
+      {% if b.type == 'h2' %}
+        <h2 id="{{ b.id }}"><a class="anchor" href="#{{ b.id }}" aria-label="Link to this section">#</a>{{ b.text }}</h2>
+
+      {% elif b.type == 'p' %}
+        <p>{{ b.text|inline }}</p>
+
+      {% elif b.type == 'list' %}
+        <{{ 'ol' if b.ordered else 'ul' }} class="article-list">
+          {% for item in b['items'] %}<li>{{ item|inline }}</li>{% endfor %}
+        </{{ 'ol' if b.ordered else 'ul' }}>
+
+      {% elif b.type == 'note' or b.type == 'warn' %}
+        <div class="callout callout-{{ b.type }}">{{ b.text|inline }}</div>
+
+      {% elif b.type == 'table' %}
+        <div class="table-scroll">
+          <table class="article-table">
+            {% if b.caption %}<caption>{{ b.caption }}</caption>{% endif %}
+            <thead><tr>{% for h in b.head %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+            <tbody>
+              {% for row in b.rows %}<tr>{% for cell in row %}<td>{{ cell|inline }}</td>{% endfor %}</tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      {% elif b.type == 'diagram' %}
+        <pre class="diagram">{{ b.text }}</pre>
+
+      {% elif b.type == 'code' %}
+        <figure class="codeblock">
+          <div class="codeblock-bar">
+            <span class="codeblock-title">{{ b.title }}</span>
+            <span class="spacer"></span>
+            <div class="lang-tabs" role="tablist">
+              {% for lang in languages %}
+              <button type="button" class="lang-tab{{ ' active' if loop.first }}" data-lang="{{ lang }}">{{ lang }}</button>
+              {% endfor %}
+            </div>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+          {% for lang in languages %}
+          <pre class="code-pane" data-lang="{{ lang }}" {{ '' if loop.first else 'hidden' }}><code>{{ b.code[lang] }}</code></pre>
+          {% endfor %}
+          <div class="io-sample">
+            {% if b.input %}<div><div class="io-label">Sample input</div><pre>{{ b.input }}</pre></div>{% endif %}
+            <div><div class="io-label">Output</div><pre>{{ b.output }}</pre></div>
+          </div>
+        </figure>
+      {% endif %}
+    {% endfor %}
+
+    {% if art.takeaways %}
+    <section class="takeaways">
+      <h2 class="plain">Key takeaways</h2>
+      <ul class="article-list">
+        {% for t in art.takeaways %}<li>{{ t|inline }}</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if practice %}
+    <section class="practice">
+      <h2 class="plain">Practice this</h2>
+      <p class="soft">Solve these on StudyPath. Your code is run against hidden tests.</p>
+      <ul class="practice-list">
+        {% for q in practice %}
+        <li>
+          <a href="{{ url_for('problems.workspace', slug=q.slug) }}">{{ q.title }}</a>
+          <span class="badge diff-{{ q.difficulty|lower }}">{{ q.difficulty }}</span>
+          <span class="soft small">{{ q.pattern }} &middot; about {{ q.est_minutes }} min</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <nav class="prev-next" aria-label="Chapters">
+      {% if prev_art %}
+      <a class="prev" href="{{ url_for('tutorials.article', section=section.slug, slug=prev_art.slug) }}">
+        <span class="soft small">&larr; Previous</span><br>{{ prev_art.title }}</a>
+      {% else %}<span></span>{% endif %}
+      {% if next_art %}
+      <a class="next" href="{{ url_for('tutorials.article', section=section.slug, slug=next_art.slug) }}">
+        <span class="soft small">Next &rarr;</span><br>{{ next_art.title }}</a>
+      {% else %}<span></span>{% endif %}
+    </nav>
+  </main>
+
+  <!-- ============ right: on this page ============ -->
+  <aside class="toc">
+    <div class="toc-title">On this page</div>
+    <ul>
+      {% for t in toc %}<li><a href="#{{ t.id }}" data-target="{{ t.id }}">{{ t.text }}</a></li>{% endfor %}
+    </ul>
+  </aside>
+</div>
+
+<script src="{{ url_for('static', filename='js/theory.js') }}"></script>
+</body>
+</html>

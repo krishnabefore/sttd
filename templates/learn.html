@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyPath — Learn</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theory.css') }}">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap wrap-wide">
+    <a class="wordmark" href="{{ url_for('index') }}">Study<span>Path</span></a>
+    {% include '_nav.html' %}
+  </div>
+</header>
+
+<main class="wrap wrap-wide">
+  <div class="dash-head">
+    <div class="eyebrow-line">LEARN</div>
+    <h1>Tutorials</h1>
+    <p>Short, complete articles with code in Python, C++, Java and JavaScript. Every article ends with
+       problems you can solve on this site.</p>
+  </div>
+
+  {% for s in sections %}
+  <section class="tutorial-card">
+    <h2><a href="{{ url_for('tutorials.section_home', section=s.slug) }}">{{ s.title }}</a></h2>
+    <p class="soft">{{ s.blurb }}</p>
+    <ol class="chapter-list">
+      {% for a in s.articles %}
+      <li>
+        <a href="{{ url_for('tutorials.article', section=s.slug, slug=a.slug) }}">{{ a.title }}</a>
+        <span class="chapter-meta">{{ a.level }} &middot; {{ a.minutes }} min read</span>
+        <div class="soft small">{{ a.summary }}</div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</main>
+</body>
+</html>

@@ -447,3 +447,5 @@ a.btn-text { color: var(--ink-soft); }
 .option.is-correct { background: var(--forest-soft); }
 .option.is-chosen:not(.is-correct) { background: var(--rust-soft); }
 .q-note { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
+
+app.register_blueprint(tutorials_bp)   # /learn, the theory articles
