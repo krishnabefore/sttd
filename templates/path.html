@@ -30,6 +30,8 @@
     <span class="chip">{{ path.minutes_per_day|duration }} a day</span>
     <span class="chip">{{ path.language }}</span>
     {% if view.has_review %}<span class="chip chip-soft">a review day every 7th day</span>{% endif %}
+    {% if view.streak %}<span class="chip chip-soft">{{ view.streak }}-day streak</span>{% endif %}
+    <a class="chip chip-soft" style="text-decoration:none;color:var(--forest-dark);font-weight:500" href="{{ url_for('dashboard.path_dashboard', path_id=path.path_id) }}">Dashboard &rarr;</a>
   </div>
 
   {% if path.plan_note %}<p class="notice">{{ path.plan_note }}</p>{% endif %}

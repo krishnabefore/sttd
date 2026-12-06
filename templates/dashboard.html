@@ -48,7 +48,8 @@
     <ul class="practice-list">
       {% for q in t.questions %}
       <li>
-        {% if q.url %}<a href="{{ q.url }}" target="_blank" rel="noopener">{{ q.title }}</a>{% else %}{{ q.title }}{% endif %}
+        {% if q.slug %}<a href="{{ url_for('problems.workspace', slug=q.slug) }}">{{ q.title }}</a>
+        {% elif q.url %}<a href="{{ q.url }}" target="_blank" rel="noopener">{{ q.title }}</a>{% else %}{{ q.title }}{% endif %}
         <span class="tag diff-{{ q.difficulty|lower }}">{{ q.difficulty }}</span>
       </li>
       {% endfor %}

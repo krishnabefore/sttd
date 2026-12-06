@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ path.name }}'s dashboard &mdash; StudyPath</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/planner.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pathdash.css') }}">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap wrap-wide">
+    <a class="wordmark" href="{{ url_for('index') }}">Study<span>Path</span></a>
+    {% include '_nav.html' %}
+  </div>
+</header>
+
+<main class="wrap wrap-wide">
+  <div class="dash-head">
+    <div class="eyebrow-line">DASHBOARD</div>
+    <h1>{{ path.name }}'s {{ view.track.title|lower }}</h1>
+    <p>{{ path.level }} &middot; {{ path.language }} &middot; day {{ view.today_no }} of {{ path.deadline_days }}
+       &middot; <a href="{{ url_for('planner.roadmap_page', path_id=path.path_id) }}">Open the full roadmap</a></p>
+  </div>
+
+  <!-- ============ the four numbers ============ -->
+  <div class="tiles">
+    <div class="tile">
+      <div class="tile-label">Solved</div>
+      <div class="tile-value">{{ d.overall.solved }}<span class="soft"> / {{ d.overall.total }}</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width: {{ d.overall.percent }}%"></div></div>
+      <div class="tile-note">{{ d.overall.percent }}% of your roadmap</div>
+    </div>
+    <div class="tile">
+      <div class="tile-label">Streak</div>
+      <div class="tile-value">{{ d.streak }}<span class="soft"> day{{ '' if d.streak == 1 else 's' }}</span></div>
+      <div class="tile-note">Best so far: {{ d.overall.best_streak }} day{{ '' if d.overall.best_streak == 1 else 's' }}</div>
+    </div>
+    <div class="tile">
+      <div class="tile-label">Accepted attempts</div>
+      <div class="tile-value">{% if d.overall.accuracy is none %}&ndash;{% else %}{{ d.overall.accuracy }}%{% endif %}</div>
+      <div class="tile-note">{{ d.overall.accepted }} of {{ d.overall.attempts }} submissions</div>
+    </div>
+    <div class="tile">
+      <div class="tile-label">Solved first try</div>
+      <div class="tile-value">{{ d.overall.first_try }}<span class="soft"> / {{ d.overall.tried }}</span></div>
+      <div class="tile-note">of the problems you have attempted</div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <!-- ============ today ============ -->
+    <section class="panel" aria-labelledby="todayHead">
+      <h2 id="todayHead">Today's plan</h2>
+      {% if view.today == 'work' %}
+        <p class="soft small">{{ d.today_done }} of {{ view.today_entries|length }} done &middot; {{ view.today_minutes|duration }} planned</p>
+        <ul class="task-list">
+          {% for e in view.today_entries %}
+          <li class="task {{ 'task-done' if e.status == 'solved' }}">
+            <a href="{{ url_for('problems.workspace', slug=e.slug, path=path.path_id) }}">{{ e.title }}</a>
+            <span class="badge diff-{{ e.difficulty|lower }}">{{ e.difficulty }}</span>
+            <span class="soft small">{{ e.est_minutes }} min</span>
+          </li>
+          {% endfor %}
+        </ul>
+      {% elif view.today == 'review' %}
+        <p>Today is a review day. Redo a problem that felt hard, or read an article in
+           <a href="{{ url_for('tutorials.learn_index') }}">Learn</a>.</p>
+      {% elif view.today == 'finished' %}
+        <p>You have reached the end of this roadmap. Build a new one when you are ready for the next goal.</p>
+      {% else %}
+        <p>Nothing is planned for today. Use the time to revise earlier problems.</p>
+      {% endif %}
+    </section>
+
+    <!-- ============ weak topics ============ -->
+    <section class="panel" aria-labelledby="weakHead">
+      <h2 id="weakHead">Needs attention</h2>
+      {% if d.weak %}
+        <ul class="weak-list">
+          {% for t in d.weak %}
+          <li>
+            <strong>{{ t.name }}</strong>
+            <ul>{% for r in t.reasons %}<li class="soft small">{{ r }}</li>{% endfor %}</ul>
+            {% if t.stuck %}<a class="small" href="{{ url_for('problems.workspace', slug=t.stuck[0].slug, path=path.path_id) }}">Try {{ t.stuck[0].title }} again &rarr;</a>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="soft">No weak spots yet. Topics show up here once you have made a few attempts and many of them
+           were not accepted, or when you are stuck on a problem.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <!-- ============ last two weeks ============ -->
+  <section class="panel" aria-labelledby="actHead">
+    <h2 id="actHead">Last {{ d.activity|length }} days</h2>
+    <div class="activity" role="list">
+      {% for a in d.activity %}
+      <div class="day-cell" role="listitem">
+        <div class="cell level-{{ a.level }}" title="{{ a.label }}: {{ a.solved }} solved, {{ a.attempts }} attempt{{ '' if a.attempts == 1 else 's' }}"></div>
+        <div class="cell-label">{{ a.date.strftime('%d') }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="soft small">Darker squares mean more problems solved that day. You were active on
+       {{ d.active_days_14 }} of the last {{ d.activity|length }} days.</p>
+  </section>
+
+  <div class="dash-grid">
+    <!-- ============ topics ============ -->
+    <section class="panel" aria-labelledby="topicHead">
+      <h2 id="topicHead">By topic</h2>
+      {% for t in d.topics %}
+      <div class="bar-row">
+        <div class="bar-head"><span>{{ t.name }}</span><span class="soft small">{{ t.solved }}/{{ t.total }}</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width: {{ t.percent }}%"></div></div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <!-- ============ difficulty ============ -->
+    <section class="panel" aria-labelledby="diffHead">
+      <h2 id="diffHead">By difficulty</h2>
+      {% for x in d.difficulty %}
+      <div class="bar-row">
+        <div class="bar-head"><span><span class="badge diff-{{ x.name|lower }}">{{ x.name }}</span></span><span class="soft small">{{ x.solved }}/{{ x.total }}</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width: {{ x.percent }}%"></div></div>
+      </div>
+      {% endfor %}
+    </section>
+  </div>
+
+  <!-- ============ recent attempts ============ -->
+  <section class="panel" aria-labelledby="recentHead">
+    <h2 id="recentHead">Recent attempts</h2>
+    {% if d.recent %}
+    <div class="table-wrap">
+      <table class="attempts">
+        <thead><tr><th>When</th><th>Problem</th><th>Language</th><th>Result</th></tr></thead>
+        <tbody>
+          {% for s in d.recent %}
+          <tr>
+            <td class="soft small">{{ s.when }}</td>
+            <td><a href="{{ url_for('problems.workspace', slug=s.slug, path=path.path_id) }}">{{ s.title }}</a></td>
+            <td>{{ s.language }}</td>
+            <td><span class="verdict-tag {{ 'ok' if s.verdict == 'Accepted' else 'bad' }}">{{ s.verdict }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="soft">No attempts yet. Open a problem from your roadmap and press Submit, and it will appear here.</p>
+    {% endif %}
+  </section>
+
+  <p class="soft small bookmark-note">There are no accounts yet. Bookmark this page to come back to your dashboard.</p>
+</main>
+</body>
+</html>

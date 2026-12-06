@@ -13,6 +13,7 @@ from datetime import date, timedelta
 
 from flask import Blueprint, abort, redirect, render_template, request, url_for
 
+import progress
 import roadmap
 from curriculum import (DAILY_MINUTES, GOALS, LANGUAGES, LEVELS, MAX_DAILY_MINUTES,
                         MAX_DEADLINE_DAYS, MIN_DAILY_MINUTES, MIN_DEADLINE_DAYS,
@@ -233,5 +234,8 @@ def roadmap_page(path_id):
     path = query('SELECT * FROM paths WHERE path_id=%s', (path_id,), one=True)
     if not path:
         abort(404)
-    items = load_items(path)
-    return render_template('path.html', path=path, view=build_view(path, items, date.today()))
+    today = date.today()
+    path = progress.refresh(path, today)          # re-plans once per day, so missed work moves forward
+    view = build_view(path, load_items(path), today)
+    view['streak'] = progress.streak_for(path_id, today)
+    return render_template('path.html', path=path, view=view)

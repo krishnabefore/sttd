@@ -452,6 +452,8 @@ from problems_batch1 import PROBLEMS as _BATCH1  # noqa: E402
 PROBLEMS.extend(_BATCH1)
 from problems_batch2 import PROBLEMS as _BATCH2  # noqa: E402
 PROBLEMS.extend(_BATCH2)
+from problems_batch3 import PROBLEMS as _BATCH3  # noqa: E402
+PROBLEMS.extend(_BATCH3)
 
 # If two modules define the same slug, the later definition wins, so the batches replace older drafts.
 PROBLEMS[:] = list({p['slug']: p for p in PROBLEMS}.values())

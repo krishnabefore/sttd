@@ -26,7 +26,9 @@
      data-hint-count="{{ hint_count }}"
      data-limit-ms="{{ p.time_limit_ms }}"
      data-limit-mb="{{ p.memory_limit_mb }}"
-     data-memory-measured="{{ 'yes' if sandbox.memory_measured else 'no' }}">
+     data-memory-measured="{{ 'yes' if sandbox.memory_measured else 'no' }}"
+     data-path="{{ roadmap.path_id if roadmap else '' }}"
+     data-language="{{ roadmap.language if roadmap else '' }}">
 
   <!-- ===================== left: the problem ===================== -->
   <section class="pane pane-left" id="paneLeft" aria-label="Problem">
@@ -40,6 +42,7 @@
 
     <div class="tab-body" data-panel="description">
       <h1 class="problem-title">{{ p.title }}</h1>
+      {% if roadmap %}<p class="roadmap-banner">Part of <a href="{{ roadmap.url }}">{{ roadmap.name }}'s roadmap</a>{% if roadmap.day_no %}, day {{ roadmap.day_no }}{% endif %}{% if roadmap.solved %} &middot; <strong>solved</strong>{% endif %}.</p>{% endif %}
       <div class="meta">
         <span class="badge diff-{{ p.difficulty|lower }}">{{ p.difficulty }}</span>
         <span class="chip">{{ p.pattern }}</span>

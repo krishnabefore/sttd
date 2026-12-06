@@ -19,6 +19,7 @@ from markupsafe import Markup, escape
 
 import executor
 import judge
+import progress
 from curriculum import LANGUAGES
 from db import query
 
@@ -124,6 +125,7 @@ def workspace(slug):
         discussion=json.loads(p['discussion_json']),
         companies=[c.strip() for c in p['companies'].split(',') if c.strip()],
         test_count=tests['n'],
+        roadmap=progress.workspace_context(p, request.args.get('path')),
         languages=[{'name': name, 'available': bool(available.get(name))} for name in LANGUAGES],
         sandbox=executor.sandbox_info())
 
@@ -157,11 +159,16 @@ def api_samples(slug):
 @bp.route('/api/problems/<slug>/submit', methods=['POST'])
 def api_submit(slug):
     p = get_problem(slug)
-    language, code, _ = read_submission()
+    language, code, data = read_submission()
     if rate_limited():
         return too_many()
     tests = load_tests(p['problem_id'])
-    return guarded(lambda: judge.judge(language, code, tests, p['time_limit_ms'], p['memory_limit_mb']))
+
+    def judge_and_record():
+        result = judge.judge(language, code, tests, p['time_limit_ms'], p['memory_limit_mb'])
+        result['roadmap'] = progress.record(p, data.get('path'), language, code, result)
+        return result
+    return guarded(judge_and_record)
 
 
 @bp.route('/api/problems/<slug>/hint/<int:n>')

@@ -7,6 +7,7 @@
   if (!root) return;
 
   const SLUG = root.dataset.slug;
+  const PATH = root.dataset.path || '';
   const HINT_COUNT = Number(root.dataset.hintCount) || 0;
   const MEMORY_MEASURED = root.dataset.memoryMeasured === 'yes';
   const $ = id => document.getElementById(id);
@@ -35,7 +36,7 @@
   // ---------- editor (CodeMirror when it loaded, plain text box otherwise) ----------
   const box = $('codeBox');
   let cm = null;
-  let lang = store.get('sp:lang', 'Python');
+  let lang = store.get('sp:lang', root.dataset.language || 'Python');
   const langSelect = $('langSelect');
   if (![...langSelect.options].some(o => o.value === lang && !o.disabled)) {
     const first = [...langSelect.options].find(o => !o.disabled);
@@ -237,15 +238,37 @@
     box.appendChild(list);
   }
 
+  // After a Submit from a roadmap link: say what happened to the roadmap.
+  function showRoadmapNote(info) {
+    if (!info) return;
+    const note = el('div', 'roadmap-note' + (info.accepted ? ' done' : ''));
+    if (info.accepted) {
+      note.appendChild(el('strong', null, info.already ? 'Already marked as solved on your roadmap.' : 'Marked as solved on your roadmap.'));
+      if (info.streak > 1) note.append(` ${info.streak}-day streak.`);
+      if (info.note) note.appendChild(el('div', 'soft small', info.note));
+    } else {
+      note.appendChild(el('span', 'soft', 'This attempt was saved to your roadmap.'));
+    }
+    const link = el('a', null, 'Back to your roadmap');
+    link.href = info.url;
+    note.append(' ');
+    note.appendChild(link);
+    const box = $('resultBox');
+    box.insertBefore(note, box.children[1] || null);
+  }
+
   async function runTests(action) {
     if (buttons[0].disabled) return;
     setBusy(true, action === 'submit' ? 'Judging...' : 'Running examples...');
-    const r = await post(action, { language: lang, code: getCode() });
+    const payload = { language: lang, code: getCode() };
+    if (action === 'submit' && PATH) payload.path = PATH;
+    const r = await post(action, payload);
     setBusy(false);
     showConsole('result');
     const box = $('resultBox');
     if (!r.ok) { box.replaceChildren(el('p', 'error-note', r.error)); return; }
     renderResult(r.data, action === 'submit');
+    showRoadmapNote(r.data.roadmap);
   }
 
   $('runBtn').addEventListener('click', runCustom);

@@ -282,3 +282,9 @@ pre.output { min-height: 60px; background: #fff; }
   .editor-wrap { height: 340px; flex: none; }
   .io-pair { grid-template-columns: 1fr; }
 }
+/* ---------- roadmap hooks (progress tracking) ---------- */
+.roadmap-banner { margin: -4px 0 14px; padding: 8px 12px; background: var(--paper); border-left: 4px solid var(--rust); font-size: 14px; }
+.roadmap-banner a { color: var(--forest-dark); font-weight: 500; }
+.roadmap-note { margin: 12px 0; padding: 10px 12px; background: var(--paper); border-left: 4px solid var(--line); font-size: 14px; }
+.roadmap-note.done { border-left-color: var(--forest); background: var(--forest-soft); }
+.roadmap-note a { color: var(--forest-dark); font-weight: 500; }

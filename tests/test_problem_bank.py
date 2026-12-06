@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import problems_seed
 from curriculum import UNIT_NAMES
 
-BATCH_MODULES = ['problems_batch1', 'problems_batch2']     # add 'problems_batch3' etc. here
+BATCH_MODULES = ['problems_batch1', 'problems_batch2', 'problems_batch3']     # add 'problems_batch3' etc. here
 
 PROBLEMS = problems_seed.PROBLEMS
 STRICT_IDS = {id(p) for name in BATCH_MODULES for p in importlib.import_module(name).PROBLEMS}

@@ -5,6 +5,8 @@ from db import query
 from recommender import LEVELS, rank_courses, assign_weeks, grade_quiz, plan_progress
 from problems import bp as problems_bp
 from tutorials import bp as tutorials_bp
+from dashboard import bp as dashboard_bp
+import practice_links
 from planner import bp as planner_bp
 
 BUDGETS = ('Free only', 'Paid okay', 'No preference')
@@ -14,6 +16,7 @@ app = Flask(__name__)
 app.secret_key = 'change-me-before-deploying'
 app.register_blueprint(tutorials_bp)   # /learn, the theory articles
 app.register_blueprint(problems_bp)
+app.register_blueprint(dashboard_bp)   # /path/<id>/dashboard, the learner dashboard
 app.register_blueprint(planner_bp)   # /start (the wizard) and /path/<id> (the roadmap)
 
 @app.route('/')
@@ -91,6 +94,7 @@ def plan(plan_id):
         'WHERE topic_id IN (SELECT topic_id FROM topics WHERE subject_id=%s) GROUP BY topic_id', (sid,))}
     progress = {r['topic_id']: r for r in query('SELECT * FROM topic_progress WHERE plan_id=%s', (plan_id,))}
 
+    practice_links.attach(question_rows)        # open our own problem when we have one
     topics = []
     for t in topic_rows:
         tid = t['topic_id']
