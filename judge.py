@@ -3,6 +3,7 @@
 Built on executor.py. Output is compared line by line after stripping trailing spaces on each
 line and trailing blank lines, so leading spaces matter but trailing whitespace does not."""
 import executor
+import sandbox
 
 MAX_CODE_CHARS = 60000
 MAX_STDIN_CHARS = 100000
@@ -63,6 +64,9 @@ def _clip(text, n=DISPLAY_CHARS):
 def run_custom(language, code, stdin_text, time_limit_ms=2000, memory_limit_mb=256):
     """Run the program once on the learner's own input. No expected output, no verdict."""
     check_request(language, code, stdin_text)
+    if sandbox.isolated():
+        return sandbox.run('run_custom', {'language': language, 'code': code, 'stdin_text': stdin_text,
+                                          'time_limit_ms': time_limit_ms, 'memory_limit_mb': memory_limit_mb})
     with executor.slot():
         prepared = executor.prepare(language, code)
         try:
@@ -86,6 +90,12 @@ def judge(language, code, tests, time_limit_ms=2000, memory_limit_mb=256, stop_a
       compile_output, cases: [{'index', 'public', 'status', 'time_ms', 'memory_mb', ...}]
     Public cases carry input, expected and the program's output. Hidden cases never do."""
     check_request(language, code)
+    if sandbox.isolated():
+        return sandbox.run('judge', {
+            'language': language, 'code': code, 'time_limit_ms': time_limit_ms, 'memory_limit_mb': memory_limit_mb,
+            'stop_at_first_failure': stop_at_first_failure,
+            'tests': [{'input_text': t['input_text'], 'expected_text': t['expected_text'],
+                       'is_public': bool(t['is_public'])} for t in tests]})
     total = len(tests)
     out = {'verdict': 'Accepted', 'passed': 0, 'total': total, 'runtime_ms': None,
            'memory_mb': None, 'message': '', 'compile_output': '', 'cases': []}

@@ -2,4 +2,5 @@
   <a href="{{ url_for('planner.start') }}">Roadmap</a>
   <a href="{{ url_for('tutorials.learn_index') }}">Learn</a>
   <a href="{{ url_for('problems.problem_list') }}">Practice</a>
+  {% if current_user %}<a href="{{ url_for('accounts.account') }}">{{ current_user.username }}</a>{% else %}<a href="{{ url_for('accounts.login') }}">Log in</a>{% endif %}
 </nav>

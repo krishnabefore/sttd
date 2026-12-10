@@ -112,7 +112,32 @@ def _ensure_mysql_schema():
     conn.close()
 
 
+def main_sqlite():
+    """DB_BACKEND=sqlite: the same loading into a local file, so no MySQL server is needed (used on a public host)."""
+    import db
+    conn = db.connect_for_setup()
+    cur = conn.cursor()
+    for stmt in db.schema_statements():
+        cur.execute(stmt)
+    cur.execute('SELECT COUNT(*) FROM subjects')
+    if cur.fetchone()[0]:
+        print('Course data already loaded.')
+    else:
+        load(cur)
+        conn.commit()
+        print('Course data loaded.')
+    added = load_problems(cur)
+    conn.commit()
+    print(f'Coding problems added: {added}')
+    conn.close()
+
+
 def main():
+    import db
+    return main_sqlite() if db.BACKEND == 'sqlite' else main_mysql()
+
+
+def main_mysql():
     if db.backend() == 'mysql':
         _ensure_mysql_schema()
     conn, is_sqlite = db.connect()

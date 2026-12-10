@@ -1,0 +1,10 @@
+# The judge image: the toolchains plus the same judge code the app uses. Build it with:  python sandbox.py build
+FROM python:3.12-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends g++ default-jdk-headless nodejs \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY executor.py judge.py judge_worker.py sandbox.py /app/
+ENV STUDYPATH_SANDBOX=local PYTHONDONTWRITEBYTECODE=1
+USER 65534:65534
+ENTRYPOINT ["python", "/app/judge_worker.py"]

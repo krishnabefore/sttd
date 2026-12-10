@@ -13,6 +13,7 @@ from datetime import date, timedelta
 
 from flask import Blueprint, abort, redirect, render_template, request, url_for
 
+import accounts
 import progress
 import roadmap
 from curriculum import (DAILY_MINUTES, GOALS, LANGUAGES, LEVELS, MAX_DAILY_MINUTES,
@@ -172,6 +173,7 @@ def start():
         except NoProblems:
             error = 'There are no practice problems for that goal yet. Run "python seed.py" and try again.'
         else:
+            accounts.attach_path(path_id)
             return redirect(url_for('planner.roadmap_page', path_id=path_id))
     return render_template('start.html', form=request.form, error=error, **wizard_options()), 400
 
@@ -232,7 +234,7 @@ def build_view(path, items, today):
 @bp.route('/path/<int:path_id>')
 def roadmap_page(path_id):
     path = query('SELECT * FROM paths WHERE path_id=%s', (path_id,), one=True)
-    if not path:
+    if not path or not accounts.can_access(path_id):
         abort(404)
     today = date.today()
     path = progress.refresh(path, today)          # re-plans once per day, so missed work moves forward

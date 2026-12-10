@@ -457,3 +457,7 @@ PROBLEMS.extend(_BATCH3)
 
 # If two modules define the same slug, the later definition wins, so the batches replace older drafts.
 PROBLEMS[:] = list({p['slug']: p for p in PROBLEMS}.values())
+
+# Three graded hints for the older problems (problems_hints.py). Only fills in problems that have fewer than 3.
+import problems_hints  # noqa: E402
+problems_hints.apply(PROBLEMS)

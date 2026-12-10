@@ -1,0 +1,14 @@
+# StudyPath: files that must never be uploaded to GitHub
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.bak
+.env
+.vscode/
+# your local database (it holds accounts) and the login secret
+studypath.db
+*.db
+.studypath_secret
+# one-time installers
+install_*.py

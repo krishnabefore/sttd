@@ -25,7 +25,7 @@ Every code block must have all four languages. tests/test_theory.py compiles and
 and checks that it prints `output` for `input`."""
 import re
 
-from . import hashing, loops, recursion, stacks
+from . import binary_search, binary_trees, dynamic_programming, graphs, hashing, linked_lists, loops, recursion, sorting, stacks, two_pointers
 
 CODE_LANGUAGES = ['Python', 'C++', 'Java', 'JavaScript']
 BLOCK_TYPES = {'h2', 'p', 'list', 'note', 'warn', 'table', 'diagram', 'code'}
@@ -41,7 +41,9 @@ SECTIONS = [
         'slug': 'dsa',
         'title': 'Data Structures',
         'blurb': 'Hash tables, stacks and the patterns behind the most common interview problems.',
-        'articles': [hashing.ARTICLE, stacks.ARTICLE],
+        'articles': [hashing.ARTICLE, stacks.ARTICLE, linked_lists.ARTICLE, binary_trees.ARTICLE,
+                     binary_search.ARTICLE, two_pointers.ARTICLE,
+                     sorting.ARTICLE, graphs.ARTICLE, dynamic_programming.ARTICLE],
     },
 ]
 

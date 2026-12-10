@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta
 
 from flask import Blueprint, abort, render_template
 
+import accounts
 import planner
 import progress
 from db import query
@@ -143,7 +144,7 @@ def build_dashboard(items, subs, today):
 @bp.route('/path/<int:path_id>/dashboard')
 def path_dashboard(path_id):
     path = query('SELECT * FROM paths WHERE path_id=%s', (path_id,), one=True)
-    if not path:
+    if not path or not accounts.can_access(path_id):
         abort(404)
     today = date.today()
     path = progress.refresh(path, today)                    # the plan is current before it is shown

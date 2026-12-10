@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your account &mdash; StudyPath</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="{{ url_for('index') }}">Study<span>Path</span></a>
+    {% include '_nav.html' %}
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Hello, {{ user.username }}</h1>
+
+    <h2 class="account-h2">Your roadmaps</h2>
+    {% if paths %}
+    <ul class="roadmap-list">
+      {% for p in paths %}
+      <li class="catalog-card roadmap-item">
+        <div>
+          <strong>{{ p.name }}</strong>
+          <div class="soft small">{{ p.level }} &middot; {{ p.language }} &middot; {{ p.deadline_days }} days &middot; made {{ p.created_at }}</div>
+        </div>
+        <div class="roadmap-links">
+          <a class="btn btn-primary btn-small" href="{{ url_for('planner.roadmap_page', path_id=p.path_id) }}">Open</a>
+          <a class="btn btn-text btn-small" href="{{ url_for('dashboard.path_dashboard', path_id=p.path_id) }}">Dashboard</a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="soft">You have no roadmaps yet.</p>
+    {% endif %}
+    <p><a class="btn btn-primary" href="{{ url_for('planner.start') }}">Build a new roadmap</a></p>
+
+    <section class="account-security">
+      <h2 class="account-h2">Security</h2>
+      {% if message %}<p class="notice notice-ok" role="status">{{ message }}</p>{% endif %}
+      {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+
+      <form class="catalog-card auth-card" method="POST" action="{{ url_for('accounts.change_password') }}">
+        <h3 class="account-h3">Change password</h3>
+        <div class="field">
+          <label for="current">Current password</label>
+          <input type="password" id="current" name="current" maxlength="128" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label for="newpass">New password</label>
+          <input type="password" id="newpass" name="password" maxlength="128" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="newconfirm">New password again</label>
+          <input type="password" id="newconfirm" name="confirm" maxlength="128" autocomplete="new-password" required>
+        </div>
+        <div class="card-actions">
+          <button type="submit" class="btn btn-primary">Change password</button>
+        </div>
+        <p class="soft small">Changing it logs you out on every other device.</p>
+      </form>
+
+      <details class="danger-zone">
+        <summary>Delete my account</summary>
+        <form class="catalog-card auth-card" method="POST" action="{{ url_for('accounts.delete_my_account') }}">
+          <p>This deletes your account and <strong>all of your roadmaps</strong>, including your attempts and notes. It cannot be undone.</p>
+          <div class="field">
+            <label for="delpass">Your password</label>
+            <input type="password" id="delpass" name="current" maxlength="128" autocomplete="current-password" required>
+          </div>
+          <label class="check-row"><input type="checkbox" name="sure" value="yes"> Yes, delete my account and its roadmaps</label>
+          <div class="card-actions">
+            <button type="submit" class="btn btn-danger">Delete my account</button>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <form method="POST" action="{{ url_for('accounts.logout') }}" class="logout-form">
+      <button type="submit" class="btn btn-text">Log out</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

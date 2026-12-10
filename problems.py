@@ -20,6 +20,7 @@ from markupsafe import Markup, escape
 import executor
 import judge
 import progress
+import tutor
 from curriculum import LANGUAGES
 from db import query
 
@@ -82,6 +83,18 @@ def read_submission():
     return language, code, data
 
 
+def coached(p, language, code, data, result):
+    """Add the tutor's reply to a judge result (or None when there is nothing to say)."""
+    try:
+        tries = int(data.get('tries', 0))
+    except (TypeError, ValueError):
+        tries = 0
+    info = {'pattern': p['pattern'], 'constraints_text': p['constraints_text'],
+            'hint_count': len(json.loads(p['hints_json']))}
+    result['tutor'] = tutor.coach(info, language, code, result, tries)
+    return result
+
+
 def guarded(fn):
     """Run a judge call and turn its known problems into clean JSON errors."""
     try:
@@ -141,19 +154,19 @@ def api_run(slug):
         abort(400)
     if rate_limited():
         return too_many()
-    return guarded(lambda: judge.run_custom(language, code, stdin,
-                                            p['time_limit_ms'], p['memory_limit_mb']))
+    return guarded(lambda: coached(p, language, code, data, judge.run_custom(
+        language, code, stdin, p['time_limit_ms'], p['memory_limit_mb'])))
 
 
 @bp.route('/api/problems/<slug>/samples', methods=['POST'])
 def api_samples(slug):
     p = get_problem(slug)
-    language, code, _ = read_submission()
+    language, code, data = read_submission()
     if rate_limited():
         return too_many()
     tests = load_tests(p['problem_id'], public_only=True)
-    return guarded(lambda: judge.judge(language, code, tests, p['time_limit_ms'],
-                                       p['memory_limit_mb'], stop_at_first_failure=False))
+    return guarded(lambda: coached(p, language, code, data, judge.judge(
+        language, code, tests, p['time_limit_ms'], p['memory_limit_mb'], stop_at_first_failure=False)))
 
 
 @bp.route('/api/problems/<slug>/submit', methods=['POST'])
@@ -167,7 +180,7 @@ def api_submit(slug):
     def judge_and_record():
         result = judge.judge(language, code, tests, p['time_limit_ms'], p['memory_limit_mb'])
         result['roadmap'] = progress.record(p, data.get('path'), language, code, result)
-        return result
+        return coached(p, language, code, data, result)
     return guarded(judge_and_record)
 
 

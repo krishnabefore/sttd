@@ -1,3 +1,6 @@
+
+import accounts
+import hardening
 """StudyPath — Flask server. Routes only; the logic lives in recommender.py."""
 import re
 from flask import Flask, render_template, request, redirect, url_for, jsonify, flash
@@ -13,6 +16,8 @@ BUDGETS = ('Free only', 'Paid okay', 'No preference')
 EDUCATION = ('High School', '11th', '12th', 'BTech', 'BCA', 'Other')
 
 app = Flask(__name__)
+hardening.init_app(app)
+accounts.init_app(app)
 app.secret_key = 'change-me-before-deploying'
 app.register_blueprint(tutorials_bp)   # /learn, the theory articles
 app.register_blueprint(problems_bp)

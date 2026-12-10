@@ -6,6 +6,7 @@
 <title>{{ p.title }} — StudyPath</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tutor.css') }}">
 <!-- Code editor: CodeMirror 5 from a CDN. If it cannot load, the page falls back to a plain text box. -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
@@ -145,6 +146,7 @@
       </div>
       <div class="console-body" data-cpanel="output" hidden>
         <pre class="output" id="outputBox">Press Run to see what your program prints.</pre>
+        <div id="tutorRun"></div>
       </div>
       <div class="console-body" data-cpanel="result" hidden>
         <div id="resultBox"><p class="soft">Press Run examples or Submit to see results.</p></div>

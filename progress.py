@@ -14,6 +14,7 @@ from datetime import date, datetime
 
 from flask import url_for
 
+import accounts
 import roadmap
 from db import query
 
@@ -34,6 +35,8 @@ def parse_path_id(raw):
 
 def find_item(path_id, problem_id):
     """The roadmap entry for this problem, together with its roadmap's settings. None if not on it."""
+    if not accounts.can_access(path_id):
+        return None                                  # somebody else's private roadmap
     return query(
         'SELECT i.item_id, i.problem_id, i.day_no, i.status, a.path_id, a.name, a.language, a.track, '
         'a.start_date, a.deadline_days, a.minutes_per_day, a.last_replan_day '

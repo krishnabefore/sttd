@@ -390,3 +390,35 @@ def query(sql, params=(), one=False, commit=False):
         return [dict(r) for r in cur.fetchall()]
     finally:
         conn.close()
+
+def schema_statements():
+    """Return individual SQL statements from schema.sql (or SQLITE_SCHEMA fallback)
+    adapted for the active backend (MySQL or SQLite)."""
+    schema_file = os.path.join(HERE, 'schema.sql')
+    if os.path.exists(schema_file):
+        with open(schema_file, encoding='utf-8') as f:
+            raw = f.read()
+    else:
+        raw = SQLITE_SCHEMA
+
+    # Strip SQL line comments
+    cleaned = '\n'.join(
+        line for line in raw.splitlines()
+        if not line.strip().startswith('--')
+    )
+
+    stmts = [s.strip() for s in cleaned.split(';') if s.strip()]
+
+    # If running on SQLite, convert MySQL syntax to SQLite syntax
+    if backend() == 'sqlite':
+        converted = []
+        for s in stmts:
+            if s.upper().startswith(('CREATE DATABASE', 'USE ', 'SET ')):
+                continue
+            s = re.sub(r'\bINT\s+AUTO_INCREMENT\s+PRIMARY\s+KEY\b', 'INTEGER PRIMARY KEY AUTOINCREMENT', s, flags=re.I)
+            s = re.sub(r'\bAUTO_INCREMENT\b', 'AUTOINCREMENT', s, flags=re.I)
+            s = re.sub(r'\bENGINE\s*=\s*\w+', '', s, flags=re.I)
+            converted.append(s)
+        return converted
+
+    return stmts

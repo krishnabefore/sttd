@@ -1,0 +1,25 @@
+/* StudyPath - log in, sign up and account pages (loaded after style.css) */
+.auth-card { max-width: 460px; }
+.field input[type="password"] {
+  width: 100%; font-family: var(--sans); font-size: 16px; padding: 12px 12px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+}
+.field input[type="password"]:focus { outline: 2px solid var(--forest); outline-offset: 1px; }
+.auth-switch { margin: 14px 0 0; }
+.account-h2 { font-family: var(--serif); font-weight: 500; font-size: 24px; margin: 28px 0 12px; }
+.roadmap-list { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 12px; }
+.roadmap-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px 20px; border-top-width: 4px; }
+.roadmap-links { display: flex; gap: 8px; align-items: center; }
+.logout-form { margin-top: 28px; }
+.auth-switch a { color: var(--forest-dark); font-weight: 500; }
+
+/* ---- password change and account deletion ---- */
+.account-security { margin-top: 8px; }
+.account-h3 { font-family: var(--serif); font-weight: 500; font-size: 20px; margin: 0 0 14px; }
+.notice-ok { background: #E3EFE6; border-left-color: var(--forest); }
+.danger-zone { margin-top: 22px; max-width: 460px; }
+.danger-zone summary { cursor: pointer; color: #7A2B1D; font-weight: 500; padding: 6px 0; }
+.danger-zone .auth-card { margin-top: 10px; }
+.check-row { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 16px; font-size: 14px; }
+.btn-danger { background: #7A2B1D; color: #fff; border: 1px solid #7A2B1D; padding: 10px 18px; font: inherit; cursor: pointer; }
+.btn-danger:hover { background: #5E2015; }

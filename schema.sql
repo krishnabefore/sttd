@@ -252,3 +252,18 @@ CREATE TABLE IF NOT EXISTS problem_notes (
   FOREIGN KEY (path_id) REFERENCES paths(path_id) ON DELETE CASCADE,
   FOREIGN KEY (problem_id) REFERENCES problems(problem_id) ON DELETE CASCADE
 );
+
+-- Accounts. A roadmap with a row in path_owners is private to that user.
+CREATE TABLE IF NOT EXISTS users (
+  user_id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(40) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at VARCHAR(19) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS path_owners (
+  path_id INT NOT NULL PRIMARY KEY,
+  user_id INT NOT NULL,
+  FOREIGN KEY (path_id) REFERENCES paths(path_id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);

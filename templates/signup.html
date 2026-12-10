@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make an account &mdash; StudyPath</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="{{ url_for('index') }}">Study<span>Path</span></a>
+    {% include '_nav.html' %}
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Make an account</h1>
+    <p class="lede">With an account, only you can open your roadmaps and your progress. You do not need an email address.</p>
+
+    {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+
+    <form class="catalog-card auth-card" method="POST" action="{{ url_for('accounts.signup') }}">
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <div class="field">
+        <label for="username">Username <span class="soft">(3 to 30 letters, numbers or underscores)</span></label>
+        <input type="text" id="username" name="username" maxlength="40" value="{{ username }}"
+               autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password <span class="soft">(at least {{ min_password }} characters)</span></label>
+        <input type="password" id="password" name="password" maxlength="128" autocomplete="new-password" required>
+      </div>
+      <div class="field">
+        <label for="confirm">Password again</label>
+        <input type="password" id="confirm" name="confirm" maxlength="128" autocomplete="new-password" required>
+      </div>
+      <div class="card-actions">
+        <button type="submit" class="btn btn-primary">Make my account</button>
+      </div>
+      <p class="soft small auth-switch">Already have one? <a href="{{ url_for('accounts.login', next=next) }}">Log in</a></p>
+      <p class="soft small auth-switch">There is no password reset yet, so keep your password somewhere safe.</p>
+    </form>
+  </section>
+</main>
+</body>
+</html>

@@ -64,6 +64,8 @@ def _tools_present(*names):
 
 def available_languages():
     """{language: bool} for every language the app offers."""
+    if os.environ.get('STUDYPATH_SANDBOX', '').strip().lower() == 'docker':
+        return {'Python': True, 'C++': True, 'Java': True, 'JavaScript': True}   # the judge image has them all
     return {
         'Python': True,
         'C++': _tools_present('g++'),
@@ -100,6 +102,9 @@ if WINDOWS:
 
 
 def sandbox_info():
+    if os.environ.get('STUDYPATH_SANDBOX', '').strip().lower() == 'docker':
+        return {'platform': 'docker', 'limits_enforced': True, 'memory_measured': True, 'network_isolated': True,
+                'max_parallel_runs': MAX_PARALLEL_RUNS, 'mode': 'docker'}
     return {'platform': sys.platform, 'limits_enforced': LINUX,
             'memory_measured': LINUX, 'network_isolated': NETWORK_ISOLATED,
             'max_parallel_runs': MAX_PARALLEL_RUNS}

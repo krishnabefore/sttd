@@ -8,6 +8,7 @@
 
   const SLUG = root.dataset.slug;
   const PATH = root.dataset.path || '';
+  let tries = 0;                       // unsuccessful attempts so far, sent to the tutor
   const HINT_COUNT = Number(root.dataset.hintCount) || 0;
   const MEMORY_MEASURED = root.dataset.memoryMeasured === 'yes';
   const $ = id => document.getElementById(id);
@@ -174,7 +175,7 @@
   async function runCustom() {
     if (buttons[0].disabled) return;
     setBusy(true, 'Running...');
-    const r = await post('run', { language: lang, code: getCode(), stdin: $('stdinBox').value });
+    const r = await post('run', { language: lang, code: getCode(), stdin: $('stdinBox').value, tries });
     setBusy(false);
     const out = $('outputBox');
     showConsole('output');
@@ -190,6 +191,7 @@
       text += `\n\n[${STATUS_LABEL[d.status] || d.status} in ${d.time_ms} ms${mem}]`;
     }
     out.textContent = text;
+    renderTutor(d.tutor, $('tutorRun'), false);
   }
 
   function renderResult(d, isSubmit) {
@@ -238,6 +240,26 @@
     box.appendChild(list);
   }
 
+  // The tutor: questions, not answers. Shown under the verdict, or under the output of a plain Run.
+  function renderTutor(t, parent, atTop) {
+    if (!parent) return;
+    const old = parent.querySelector('.tutor');
+    if (old) old.remove();
+    if (!t) return;
+    const card = el('div', 'tutor' + (t.tone === 'good' ? ' tutor-good' : ''));
+    card.appendChild(el('div', 'tutor-label', 'TUTOR'));
+    card.appendChild(el('div', 'tutor-head', t.headline));
+    (t.observations || []).forEach(o => card.appendChild(el('p', 'tutor-obs', o)));
+    if (t.questions && t.questions.length) {
+      const ul = el('ul', 'tutor-q');
+      t.questions.forEach(q => ul.appendChild(el('li', null, q)));
+      card.appendChild(ul);
+    }
+    if (t.next) card.appendChild(el('p', 'tutor-next', t.next));
+    if (atTop) parent.insertBefore(card, parent.children[1] || null);
+    else parent.appendChild(card);
+  }
+
   // After a Submit from a roadmap link: say what happened to the roadmap.
   function showRoadmapNote(info) {
     if (!info) return;
@@ -260,7 +282,7 @@
   async function runTests(action) {
     if (buttons[0].disabled) return;
     setBusy(true, action === 'submit' ? 'Judging...' : 'Running examples...');
-    const payload = { language: lang, code: getCode() };
+    const payload = { language: lang, code: getCode(), tries };
     if (action === 'submit' && PATH) payload.path = PATH;
     const r = await post(action, payload);
     setBusy(false);
@@ -268,7 +290,9 @@
     const box = $('resultBox');
     if (!r.ok) { box.replaceChildren(el('p', 'error-note', r.error)); return; }
     renderResult(r.data, action === 'submit');
+    renderTutor(r.data.tutor, box, true);
     showRoadmapNote(r.data.roadmap);
+    tries = r.data.verdict === 'Accepted' ? 0 : tries + 1;
   }
 
   $('runBtn').addEventListener('click', runCustom);

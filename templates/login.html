@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Log in &mdash; StudyPath</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="wordmark" href="{{ url_for('index') }}">Study<span>Path</span></a>
+    {% include '_nav.html' %}
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Log in</h1>
+    <p class="lede">Your roadmaps are private to your account.</p>
+
+    {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+
+    <form class="catalog-card auth-card" method="POST" action="{{ url_for('accounts.login') }}">
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" maxlength="40" value="{{ username }}"
+               autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" maxlength="128" autocomplete="current-password" required>
+      </div>
+      <div class="card-actions">
+        <button type="submit" class="btn btn-primary">Log in</button>
+      </div>
+      <p class="soft small auth-switch">New here? <a href="{{ url_for('accounts.signup', next=next) }}">Make an account</a></p>
+    </form>
+  </section>
+</main>
+</body>
+</html>
