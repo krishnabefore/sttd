@@ -8,7 +8,6 @@ A study platform with three parts that work together:
 * **Plan** - a short wizard builds a day-by-day **roadmap** for a goal (interview, exam or interest), re-plans
   when you fall behind, and a **dashboard** shows streak, weak topics and recent attempts.
 
-The older course planner (subjects, ranked courses, quizzes) still lives at `/`.
 
 ## Run it on your computer (Windows)
 
@@ -23,7 +22,7 @@ Python needs nothing extra. A language whose tool is missing simply cannot be ru
 From PowerShell, inside the `studypath` folder (with the virtual environment active):
 
     python app.py                              start the app
-    python seed.py                             load or refresh the problems and courses
+    python seed.py                             load or refresh the problems and topics
     python -m unittest discover -s tests       run every test
 
 No MySQL? Set `DB_BACKEND=sqlite` and the app keeps everything in one local file, `studypath.db`.
@@ -32,7 +31,6 @@ No MySQL? Set `DB_BACKEND=sqlite` and the app keeps everything in one local file
 
 | Address | What it is |
 |---|---|
-| `/` | Course planner (wizard, plan, quizzes) |
 | `/start` | Roadmap wizard: goal, level, language, deadline, daily time |
 | `/path/<id>` | Your roadmap, day by day, with a streak |
 | `/path/<id>/dashboard` | Progress, weak topics, last two weeks, recent attempts |
@@ -46,14 +44,13 @@ With one (`/signup`), your roadmaps are private to you and listed at `/account`.
 
 | File or folder | Job |
 |---|---|
-| `app.py`, `recommender.py` | Course planner routes and ranking |
+| `app.py`                                 | App setup and the landing page at `/`                                               |
 | `planner.py`, `roadmap.py` | Roadmap wizard and the pure planning engine (re-planning, review days) |
 | `progress.py`, `dashboard.py` | Marking items solved, streaks, dashboard numbers |
 | `problems.py`, `judge.py`, `executor.py` | Problem pages and API, verdicts, sandboxed running |
 | `tutor.py` | Rule-based coaching from a judge result |
 | `problems_seed.py`, `problems_batch*.py` | The problem bank (see `PROBLEM_SPEC.md` for the format) |
 | `theory/` | Theory articles, one file each, registered in `theory/__init__.py` |
-| `practice_links.py` | Links course practice questions to problems on this site |
 | `accounts.py` | Sign up, log in, private roadmaps (`python accounts.py claim <username> <path_id>`) |
 | `hardening.py` | Secret key, same-origin check, security headers, size limit |
 | `schema.sql`, `db.py`, `seed.py` | Tables, database helper, seed data |
@@ -102,7 +99,6 @@ The app is safe enough for your own computer or a classroom network. A public se
 ## Known limits
 
 * Rate limiting of code runs is per visitor address, per process, and in memory. It resets when the app restarts.
-* Ratings, prices and popularity of the sample courses in `seed.py` are sample values; course links are search links.
 * The tutor is rule-based. It reacts to verdicts, error messages, your code's shape and the problem's limits. It does not read
   your intent the way a person would.
 

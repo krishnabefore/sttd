@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudyPath</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theory.css') }}">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap wrap-wide">
+    <a class="wordmark" href="{{ url_for('index') }}">Study<span>Path</span></a>
+    {% include '_nav.html' %}
+  </div>
+</header>
+<main class="wrap wrap-wide">
+  <div class="dash-head">
+    <div class="eyebrow-line">STUDYPATH</div>
+    <h1>Learn it. Practise it. Plan it.</h1>
+    <p>Theory articles, coding problems with a built-in judge, and a day-by-day roadmap that adjusts when you fall behind.</p>
+  </div>
+  <section class="tutorial-card">
+    <h2><a href="{{ url_for('tutorials.learn_index') }}">Learn</a></h2>
+    <p class="soft">Short articles with code in Python, C++, Java and JavaScript, ending with problems to solve.</p>
+  </section>
+  <section class="tutorial-card">
+    <h2><a href="{{ url_for('problems.problem_list') }}">Practice</a></h2>
+    <p class="soft">Coding problems with examples, hidden tests, hints and a tutor that asks questions instead of giving answers.</p>
+  </section>
+  <section class="tutorial-card">
+    <h2><a href="{{ url_for('planner.start') }}">Plan</a></h2>
+    <p class="soft">Tell us your goal and deadline. Get a daily roadmap, a streak and a dashboard of weak topics.</p>
+    <a class="btn btn-primary" href="{{ url_for('planner.start') }}">Build my roadmap</a>
+  </section>
+</main>
+</body>
+</html>

@@ -55,29 +55,6 @@ CREATE TABLE IF NOT EXISTS articles (
   FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS courses (
-  course_id INTEGER PRIMARY KEY AUTOINCREMENT,
-  topic_id INTEGER NOT NULL,
-  title TEXT NOT NULL,
-  platform TEXT NOT NULL,
-  url TEXT NOT NULL,
-  level TEXT NOT NULL,
-  rating REAL NOT NULL,
-  is_free INTEGER NOT NULL,
-  price_label TEXT NOT NULL,
-  popularity INTEGER NOT NULL DEFAULT 50,
-  FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS questions (
-  question_id INTEGER PRIMARY KEY AUTOINCREMENT,
-  topic_id INTEGER NOT NULL,
-  title TEXT NOT NULL,
-  difficulty TEXT NOT NULL,
-  url TEXT NULL,
-  FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE
-);
-
 CREATE TABLE IF NOT EXISTS quiz_questions (
   quiz_id INTEGER PRIMARY KEY AUTOINCREMENT,
   topic_id INTEGER NOT NULL,
@@ -88,48 +65,6 @@ CREATE TABLE IF NOT EXISTS quiz_questions (
   option_d TEXT NOT NULL,
   correct_option TEXT NOT NULL,
   explanation TEXT NOT NULL DEFAULT '',
-  FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE
-);
-
-CREATE TABLE IF NOT EXISTS learners (
-  learner_id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  education TEXT NOT NULL,
-  created_at TEXT DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS study_plans (
-  plan_id INTEGER PRIMARY KEY AUTOINCREMENT,
-  learner_id INTEGER NOT NULL,
-  subject_id INTEGER NOT NULL,
-  level TEXT NOT NULL,
-  goal TEXT,
-  budget TEXT NOT NULL,
-  hours_per_week INTEGER NOT NULL,
-  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (learner_id) REFERENCES learners(learner_id),
-  FOREIGN KEY (subject_id) REFERENCES subjects(subject_id)
-);
-
-CREATE TABLE IF NOT EXISTS plan_items (
-  item_id INTEGER PRIMARY KEY AUTOINCREMENT,
-  plan_id INTEGER NOT NULL,
-  course_id INTEGER NOT NULL,
-  week_no INTEGER NOT NULL,
-  done INTEGER NOT NULL DEFAULT 0,
-  FOREIGN KEY (plan_id) REFERENCES study_plans(plan_id) ON DELETE CASCADE,
-  FOREIGN KEY (course_id) REFERENCES courses(course_id)
-);
-
-CREATE TABLE IF NOT EXISTS topic_progress (
-  progress_id INTEGER PRIMARY KEY AUTOINCREMENT,
-  plan_id INTEGER NOT NULL,
-  topic_id INTEGER NOT NULL,
-  best_score INTEGER NOT NULL DEFAULT 0,
-  passed INTEGER NOT NULL DEFAULT 0,
-  completed_at TEXT NULL,
-  UNIQUE (plan_id, topic_id),
-  FOREIGN KEY (plan_id) REFERENCES study_plans(plan_id) ON DELETE CASCADE,
   FOREIGN KEY (topic_id) REFERENCES topics(topic_id) ON DELETE CASCADE
 );
 
