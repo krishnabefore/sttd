@@ -1,4 +1,4 @@
-# StudyPath
+# CogniPath
 
 A study platform with three parts that work together:
 
@@ -114,7 +114,7 @@ The app is safe enough for your own computer or a classroom network. A public se
 On your own computer the built-in runner is fine. On the internet it is not: it runs a learner's program as the
 same user as the web server. For a public server, judge every run inside a locked-down Docker container.
 
-1. Install Docker on the server and let the user that runs StudyPath use it (run the web app as its own user).
+1. Install Docker on the server and let the user that runs CogniPath use it (run the web app as its own user).
 2. Build the judge image once, in the studypath folder: `python sandbox.py build`
 3. Set these before starting the app:
    - `STUDYPATH_SANDBOX=docker` (judge in containers)

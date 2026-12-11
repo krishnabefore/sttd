@@ -1,4 +1,4 @@
-/* StudyPath - log in, sign up and account pages (loaded after style.css) */
+/* CogniPath - log in, sign up and account pages (loaded after style.css) */
 .auth-card { max-width: 460px; }
 .field input[type="password"] {
   width: 100%; font-family: var(--sans); font-size: 16px; padding: 12px 12px;

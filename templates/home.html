@@ -3,37 +3,116 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>StudyPath</title>
+<title>CogniPath: study with a plan, practise with feedback</title>
+<meta name="description" content="Short theory articles in four languages, coding problems with a built-in judge and tutor, and a daily roadmap that adjusts when you fall behind.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231F7A5C'/%3E%3Cpath d='M8 23h6a4.5 4.5 0 0 0 4.5-4.5v-4.5A4.5 4.5 0 0 1 23 9.500' fill='none' stroke='white' stroke-width='2.600' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='23' r='2.700' fill='white'/%3E%3Ccircle cx='24' cy='9' r='2.700' fill='%23BFE0F2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/theory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
+
 <header class="masthead">
   <div class="wrap wrap-wide">
-    <a class="wordmark" href="{{ url_for('index') }}">Study<span>Path</span></a>
+    <a class="wordmark" href="{{ url_for('index') }}">Cogni<span>Path</span></a>
     {% include '_nav.html' %}
   </div>
 </header>
+
 <main class="wrap wrap-wide">
-  <div class="dash-head">
-    <div class="eyebrow-line">STUDYPATH</div>
-    <h1>Learn it. Practise it. Plan it.</h1>
-    <p>Theory articles, coding problems with a built-in judge, and a day-by-day roadmap that adjusts when you fall behind.</p>
-  </div>
-  <section class="tutorial-card">
-    <h2><a href="{{ url_for('tutorials.learn_index') }}">Learn</a></h2>
-    <p class="soft">Short articles with code in Python, C++, Java and JavaScript, ending with problems to solve.</p>
+
+  <section class="home-hero">
+    <div>
+      <h1>Study with a plan. Practise with feedback.</h1>
+      <p class="lede">Short articles in four languages, coding problems with a built-in judge and tutor,
+         and a daily roadmap that adjusts when you fall behind.</p>
+      <div class="home-actions">
+        <a class="btn btn-primary" href="{{ url_for('planner.start') }}">Build my roadmap</a>
+        <a class="btn btn-secondary" href="{{ url_for('problems.problem_list') }}">Browse problems</a>
+      </div>
+      <p class="home-note">No account needed. Your roadmap keeps its own link.</p>
+    </div>
+
+    <div aria-label="Example of the problem workspace">
+      <div class="demo">
+        <div class="demo-bar"><strong>Two Sum</strong><span class="badge diff-easy">Easy</span></div>
+<pre class="demo-code"><span class="k">def</span> <span class="f">two_sum</span>(nums, target):
+    seen = {}
+    <span class="k">for</span> i, x <span class="k">in</span> <span class="f">enumerate</span>(nums):
+        <span class="k">if</span> target - x <span class="k">in</span> seen:
+            <span class="k">return</span> seen[target - x], i
+        seen[x] = i</pre>
+        <div class="demo-result"><span class="demo-ok">Accepted</span><span>12 of 12 tests passed</span></div>
+        <div class="demo-tutor"><b>Tutor</b>What should happen if the same number appears twice in the list?</div>
+      </div>
+      <p class="demo-caption">An example of the practice workspace</p>
+    </div>
   </section>
-  <section class="tutorial-card">
-    <h2><a href="{{ url_for('problems.problem_list') }}">Practice</a></h2>
-    <p class="soft">Coding problems with examples, hidden tests, hints and a tutor that asks questions instead of giving answers.</p>
+
+  <section class="home-stats" aria-label="What is on the site">
+    <div><strong>{{ stats.problems }}</strong><span>coding problems</span></div>
+    <div><strong>{{ stats.articles }}</strong><span>theory articles</span></div>
+    <div><strong>{{ stats.languages }}</strong><span>languages in every article</span></div>
+    <div><strong>{{ stats.goals }}</strong><span>goals: exams, interviews, interest</span></div>
   </section>
-  <section class="tutorial-card">
-    <h2><a href="{{ url_for('planner.start') }}">Plan</a></h2>
-    <p class="soft">Tell us your goal and deadline. Get a daily roadmap, a streak and a dashboard of weak topics.</p>
+
+  <section class="home-section">
+    <h2>Everything you need to get one topic done</h2>
+    <p class="sub">Read it, solve it, and see where you stand, without switching sites.</p>
+    <div class="tools">
+      <article class="tool">
+        <h3>Learn</h3>
+        <p>Theory you can finish in one sitting.</p>
+        <ul>
+          <li>Code in Python, C++, Java and JavaScript</li>
+          <li>Each article ends with problems on the same topic</li>
+        </ul>
+        <a class="go" href="{{ url_for('tutorials.learn_index') }}">Read the tutorials</a>
+      </article>
+      <article class="tool lead">
+        <h3>Practise</h3>
+        <p>Problems that are judged like a real contest.</p>
+        <ul>
+          <li>Run examples, then submit against hidden tests</li>
+          <li>Hints and an editorial when you are stuck</li>
+          <li>A tutor that asks questions instead of giving the answer</li>
+        </ul>
+        <a class="go" href="{{ url_for('problems.problem_list') }}">Open the problem list</a>
+      </article>
+      <article class="tool">
+        <h3>Plan</h3>
+        <p>A roadmap built around your deadline.</p>
+        <ul>
+          <li>Choose exams, interviews or personal interest</li>
+          <li>Re-plans when you fall behind</li>
+          <li>Dashboard with streak and weak topics</li>
+        </ul>
+        <a class="go" href="{{ url_for('planner.start') }}">Build my roadmap</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <h2>How it works</h2>
+    <p class="sub">From first visit to a daily routine.</p>
+    <ol class="flow">
+      <li><strong>Set your goal</strong><span>Pick a goal, level, language, deadline and daily time.</span></li>
+      <li><strong>Get a daily plan</strong><span>Problems are ordered by topic, with a review day every seventh day.</span></li>
+      <li><strong>Solve in the editor</strong><span>Run examples, submit, and ask for a hint when you need one.</span></li>
+      <li><strong>Check the dashboard</strong><span>See your streak, weak topics and what to do today.</span></li>
+    </ol>
+  </section>
+
+  <section class="cta-band">
+    <div>
+      <h2>Start with today's plan</h2>
+      <p>Answer a few questions and get your first day's problems.</p>
+    </div>
     <a class="btn btn-primary" href="{{ url_for('planner.start') }}">Build my roadmap</a>
   </section>
 </main>
+
+{% include '_footer.html' %}
 </body>
 </html>

@@ -7,7 +7,7 @@
   POST     /account/password   change your password
   POST     /account/delete     delete your account and its roadmaps
 
-How it fits with the rest of StudyPath
+How it fits with the rest of CogniPath
   * Accounts are optional. Without one, everything works as before: a roadmap is reached by its own link.
   * A roadmap made while logged in belongs to that account (a row in `path_owners`). Only its owner can open the
     roadmap, its dashboard, and record attempts on it. Everybody else gets "not found".

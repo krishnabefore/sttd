@@ -1,4 +1,4 @@
-"""The StudyPath tutor: a rule-based coach that reads a judge result and answers with questions, not solutions.
+"""The CogniPath tutor: a rule-based coach that reads a judge result and answers with questions, not solutions.
 
 coach(problem, language, code, result, tries) returns None when there is nothing to say, otherwise
   {'tone': 'help' | 'good', 'headline': str, 'observations': [str], 'questions': [str], 'next': str}

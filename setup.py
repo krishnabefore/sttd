@@ -15,7 +15,7 @@ PASSWORD = 'cognipath'
 
 
 def main():
-    print('StudyPath setup')
+    print('CogniPath setup')
     print('Enter your MySQL root password (typing is hidden and it is not saved).')
     root_password = getpass.getpass('MySQL root password: ')
 

@@ -1,4 +1,4 @@
-/* StudyPath - the tutor card in the problem workspace (loaded after workspace.css) */
+/* CogniPath - the tutor card in the problem workspace (loaded after workspace.css) */
 .tutor { margin: 12px 0; padding: 12px 14px 10px; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--rust); font-size: 14px; }
 .tutor.tutor-good { border-left-color: var(--forest); background: var(--forest-soft); }
 .tutor-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--ink-soft); }

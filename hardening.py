@@ -1,4 +1,4 @@
-"""Basic hardening for StudyPath, switched on with one line in app.py:  hardening.init_app(app)
+"""Basic hardening for CogniPath, switched on with one line in app.py:  hardening.init_app(app)
 
   * secret key         from STUDYPATH_SECRET_KEY, otherwise a random one for this run
   * same-origin check  a browser page on another website cannot make POST requests to this app
