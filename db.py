@@ -9,13 +9,14 @@ import sqlite3
 import mysql.connector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-
 DB = {
     'host': os.getenv('DB_HOST', 'localhost'),
+    'port': int(os.getenv('DB_PORT', '3306')),
     'user': os.getenv('DB_USER', 'cognipath'),
     'password': os.getenv('DB_PASSWORD', 'cognipath'),
     'database': os.getenv('DB_NAME', 'studypath'),
 }
+
 
 DEFAULT_SQLITE_PATH = os.path.join(HERE, 'studypath.db')
 
