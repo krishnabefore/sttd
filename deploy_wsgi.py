@@ -4,6 +4,7 @@
   * STUDYPATH_SECURE_COOKIES=1    login cookies only travel over https
   * STUDYPATH_DISABLE_RUN=1       running learner code is switched off (see README: Running code safely on a public server)
   * STUDYPATH_PUBLIC=1            once sandbox.py is installed, code only runs if the docker sandbox is on
+  * STUDYPATH_CLIENT_IP_HEADER    the header holding the real visitor address (X-Real-IP on PythonAnywhere)
 
 Each setting can still be overridden by a real environment variable of the same name."""
 import os
@@ -13,6 +14,7 @@ DEFAULTS = {
     'STUDYPATH_SECURE_COOKIES': '1',
     'STUDYPATH_DISABLE_RUN': '1',
     'STUDYPATH_PUBLIC': '1',
+    'STUDYPATH_CLIENT_IP_HEADER': 'X-Real-IP',
 }
 for _name, _value in DEFAULTS.items():
     os.environ.setdefault(_name, _value)

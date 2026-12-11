@@ -106,3 +106,21 @@ def init_app(app):
         if request.path.startswith('/api/'):
             response.headers['Cache-Control'] = 'no-store'
         return response
+
+
+def client_ip():
+    """The visitor's address, used for login throttling and run limits.
+
+    Behind a hosting company's load balancer, request.remote_addr is the balancer, the same for every visitor.
+    Set STUDYPATH_CLIENT_IP_HEADER to the header the host fills in with the real address (PythonAnywhere: X-Real-IP).
+    Only set it when the host really overwrites that header, because a visitor could otherwise invent it.
+    X-Forwarded-For is also understood: the last entry is the one the host's own proxy added."""
+    header = os.environ.get('STUDYPATH_CLIENT_IP_HEADER', '').strip()
+    if header:
+        value = request.headers.get(header, '')
+        if header.lower() == 'x-forwarded-for':
+            value = value.split(',')[-1]
+        value = value.strip()[:64]
+        if value:
+            return value
+    return request.remote_addr or 'unknown'

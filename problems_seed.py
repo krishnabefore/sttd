@@ -454,6 +454,8 @@ from problems_batch2 import PROBLEMS as _BATCH2  # noqa: E402
 PROBLEMS.extend(_BATCH2)
 from problems_batch3 import PROBLEMS as _BATCH3  # noqa: E402
 PROBLEMS.extend(_BATCH3)
+from problems_batch4 import PROBLEMS as _BATCH4  # noqa: E402
+PROBLEMS.extend(_BATCH4)
 
 # If two modules define the same slug, the later definition wins, so the batches replace older drafts.
 PROBLEMS[:] = list({p['slug']: p for p in PROBLEMS}.values())
@@ -461,3 +463,5 @@ PROBLEMS[:] = list({p['slug']: p for p in PROBLEMS}.values())
 # Three graded hints for the older problems (problems_hints.py). Only fills in problems that have fewer than 3.
 import problems_hints  # noqa: E402
 problems_hints.apply(PROBLEMS)
+import problems_more_tests  # noqa: E402
+problems_more_tests.apply(PROBLEMS)

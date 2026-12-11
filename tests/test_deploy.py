@@ -29,7 +29,7 @@ class DeployEntryPoint(unittest.TestCase):
     def probe(self, extra=None):
         with tempfile.TemporaryDirectory() as d:
             env = {k: v for k, v in os.environ.items() if not k.startswith(('STUDYPATH_', 'DB_'))}
-            env['SQLITE_PATH'] = os.path.join(d, 'x.db')
+            env['STUDYPATH_SQLITE_PATH'] = os.path.join(d, 'x.db')
             env['PYTHONPATH'] = ROOT
             env.update(extra or {})
             done = subprocess.run([sys.executable, '-c', PROBE], capture_output=True, env=env, cwd=d, timeout=60)

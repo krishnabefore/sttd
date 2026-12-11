@@ -23,6 +23,7 @@ import progress
 import tutor
 from curriculum import LANGUAGES
 from db import query
+from hardening import client_ip
 
 bp = Blueprint('problems', __name__)
 
@@ -35,7 +36,7 @@ _hits_lock = threading.Lock()
 
 def rate_limited():
     """True if this visitor has used up their runs for the last minute."""
-    ip = request.remote_addr or 'unknown'
+    ip = client_ip()
     now = time.monotonic()
     with _hits_lock:
         q = _hits[ip]

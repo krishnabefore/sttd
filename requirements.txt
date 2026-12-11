@@ -1,2 +1,2 @@
-flask
-mysql-connector-python
+flask>=3.0,<4
+mysql-connector-python>=8.0,<10

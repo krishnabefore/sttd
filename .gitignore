@@ -12,3 +12,9 @@ studypath.db
 .studypath_secret
 # one-time installers
 install_*.py
+
+# old backups and scratch files that are not part of the app
+backup_before_progress/
+older.txt
+README.old
+try_roadmap.py

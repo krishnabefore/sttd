@@ -34,6 +34,7 @@ from flask import (Blueprint, abort, g, has_request_context, redirect, render_te
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from db import query, schema_statements
+from hardening import client_ip
 
 log = logging.getLogger(__name__)
 bp = Blueprint('accounts', __name__)
@@ -311,7 +312,7 @@ def login():
         return render_template('login.html', **_form_context())
     raw_name = request.form.get('username', '')
     name = clean_username(raw_name) or str(raw_name).strip().lower()[:40]
-    ip = request.remote_addr or 'unknown'
+    ip = client_ip()  # real visitor address, also behind a proxy
     if throttled(ip, name):
         return render_template('login.html', **_form_context(
             'Too many failed tries. Wait ten minutes and try again.', str(raw_name)[:40])), 429
@@ -377,7 +378,7 @@ def _account_page(user, message=None, error=None, status=200):
 
 def _recheck_password(user):
     """Check the 'current password' field. Returns (sentence, status) when it is not accepted, else None."""
-    ip = request.remote_addr or 'unknown'
+    ip = client_ip()  # password check
     name = user['username']
     if throttled(ip, name):
         return 'Too many failed tries. Wait ten minutes and try again.', 429
