@@ -18,6 +18,10 @@ DB = {
 }
 
 
+if os.getenv('DB_SSL_CA'):  # optional: certificate file for a database that needs TLS
+    DB['ssl_ca'] = os.environ['DB_SSL_CA']
+
+
 DEFAULT_SQLITE_PATH = os.path.join(HERE, 'studypath.db')
 
 SQLITE_SCHEMA = """

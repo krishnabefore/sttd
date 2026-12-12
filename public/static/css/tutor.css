@@ -1,0 +1,10 @@
+/* CogniPath - the tutor card in the problem workspace (loaded after workspace.css) */
+.tutor { margin: 12px 0; padding: 12px 14px 10px; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--rust); font-size: 14px; }
+.tutor.tutor-good { border-left-color: var(--forest); background: var(--forest-soft); }
+.tutor-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--ink-soft); }
+.tutor-head { font-family: var(--serif); font-size: 18px; margin: 2px 0 6px; }
+.tutor-obs { margin: 4px 0; }
+.tutor-q { margin: 8px 0 6px 18px; padding: 0; }
+.tutor-q li { margin: 4px 0; }
+.tutor-next { margin: 8px 0 2px; color: var(--ink-soft); font-size: 13px; }
+#tutorRun .tutor { margin: 10px 0 0; }

@@ -1,4 +1,5 @@
 """CogniPath - Flask server. The routes live in the blueprints."""
+import platform_defaults  # noqa: F401  (first on purpose: sets safe defaults on Vercel)
 import accounts
 import hardening
 from flask import Flask, render_template

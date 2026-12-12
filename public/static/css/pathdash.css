@@ -1,0 +1,53 @@
+/* ============================================================
+   CogniPath - roadmap dashboard (path_dashboard.html)
+   Builds on style.css, workspace.css (.badge) and planner.css (.task-list, .progress-row)
+   ============================================================ */
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 6px 0 26px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--forest); padding: 14px 16px 12px; }
+.tile-label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+.tile-value { font-family: var(--serif); font-size: 34px; line-height: 1.15; margin: 4px 0 6px; }
+.tile-value .soft { font-size: 18px; }
+.tile-note { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+.tile .progress-track { margin: 4px 0 0; }
+
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 18px; }
+.panel { background: var(--card); border: 1px solid var(--line); padding: 16px 20px 14px; margin-bottom: 18px; }
+.dash-grid .panel { margin-bottom: 0; }
+.panel h2 { font-family: var(--serif); font-weight: 500; font-size: 22px; margin: 0 0 10px; }
+
+.weak-list { list-style: none; margin: 0; padding: 0; }
+.weak-list > li { padding: 10px 0; border-top: 1px solid var(--line); }
+.weak-list > li:first-child { border-top: none; padding-top: 0; }
+.weak-list ul { margin: 4px 0 6px 18px; padding: 0; }
+.weak-list a { color: var(--forest-dark); font-weight: 500; }
+
+.activity { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.day-cell { text-align: center; }
+.cell { height: 34px; background: #fff; border: 1px solid var(--line); }
+.cell.level-1 { background: #BFD2C3; border-color: #BFD2C3; }
+.cell.level-2 { background: #6F9A7B; border-color: #6F9A7B; }
+.cell.level-3 { background: var(--forest); border-color: var(--forest); }
+.cell-label { font-family: var(--mono); font-size: 10px; color: var(--ink-soft); margin-top: 3px; }
+
+.bar-row { margin-bottom: 12px; }
+.bar-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; font-size: 14px; }
+
+.table-wrap { overflow-x: auto; }
+.attempts { width: 100%; border-collapse: collapse; font-size: 14px; }
+.attempts th { text-align: left; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); padding: 4px 10px 6px 0; border-bottom: 1px solid var(--line); }
+.attempts td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.attempts a { color: var(--forest-dark); font-weight: 500; text-decoration: none; }
+.attempts a:hover { text-decoration: underline; }
+.verdict-tag { font-family: var(--mono); font-size: 12px; padding: 2px 7px; }
+.verdict-tag.ok { background: var(--forest-soft); color: var(--forest-dark); }
+.verdict-tag.bad { background: #F0D6CE; color: #7A2B1D; }
+
+@media (max-width: 600px) {
+  .tile-value { font-size: 28px; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .activity { gap: 3px; }
+  .cell { height: 26px; }
+  .panel { padding: 14px 14px 12px; }
+}
+.dash-head a { color: var(--forest-dark); font-weight: 500; }

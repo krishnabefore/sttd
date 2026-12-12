@@ -18,3 +18,6 @@ backup_before_progress/
 older.txt
 README.old
 try_roadmap.py
+
+# Vercel
+.vercel/

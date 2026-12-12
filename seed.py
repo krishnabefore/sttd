@@ -105,7 +105,8 @@ def _ensure_mysql_schema():
     conn = mysql.connector.connect(**cfg)
     cur = conn.cursor()
     with open(os.path.join(os.path.dirname(__file__), 'schema.sql'), encoding='utf-8') as f:
-        for stmt in f.read().split(';'):
+        script = f.read().replace('studypath;', '`%s`;' % db.DB['database'])  # use DB_NAME
+        for stmt in script.split(';'):
             if stmt.strip():
                 cur.execute(stmt)
     conn.commit()
