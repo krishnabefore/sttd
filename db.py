@@ -20,6 +20,9 @@ DB = {
 
 if os.getenv('DB_SSL_CA'):  # optional: certificate file for a database that needs TLS
     DB['ssl_ca'] = os.environ['DB_SSL_CA']
+elif DB['host'] not in ('localhost', '127.0.0.1'):  # remote DB (e.g. TiDB Cloud) needs TLS
+    import certifi
+    DB['ssl_ca'] = certifi.where()
 
 
 DEFAULT_SQLITE_PATH = os.path.join(HERE, 'studypath.db')
