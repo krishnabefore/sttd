@@ -111,6 +111,8 @@ def init_app(app):
                       SESSION_COOKIE_SECURE=_flag('STUDYPATH_SECURE_COOKIES'),
                       PERMANENT_SESSION_LIFETIME=timedelta(days=30))
     app.register_blueprint(bp)
+    from google_auth import bp as _google_bp
+    app.register_blueprint(_google_bp)
 
     @app.context_processor
     def inject_user():
