@@ -21,3 +21,5 @@ try_roadmap.py
 
 # Vercel
 .vercel/
+
+*.bak

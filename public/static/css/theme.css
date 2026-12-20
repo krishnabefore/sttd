@@ -219,3 +219,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--forest); outline
 
 .home-hero { position: relative; }
 .home-hero::before { content: ''; position: absolute; z-index: -1; right: -6%; top: 2%; width: 54%; height: 92%; background: radial-gradient(closest-side, rgba(191,224,242,.8), rgba(191,224,242,0)); pointer-events: none; }
+/* ---- mobile hardening (added) ---- */
+@media (max-width: 600px) {
+  html { -webkit-text-size-adjust: 100%; }
+  img, svg, video, canvas { max-width: 100%; height: auto; }
+  pre, code { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { display: block; max-width: 100%; overflow-x: auto; }
+  .topnav { display: flex; flex-wrap: wrap; gap: .25rem .9rem; }
+  .topnav a { display: inline-flex; align-items: center; min-height: 44px; }
+  input, select, textarea { font-size: 16px; max-width: 100%; }
+  button, .btn { min-height: 44px; }
+}

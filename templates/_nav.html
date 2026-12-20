@@ -3,5 +3,5 @@
   <a href="{{ url_for('planner.start') }}"{% if here.startswith('/start') or here.startswith('/path') %} aria-current="page"{% endif %}>Roadmap</a>
   <a href="{{ url_for('tutorials.learn_index') }}"{% if here.startswith('/learn') %} aria-current="page"{% endif %}>Learn</a>
   <a href="{{ url_for('problems.problem_list') }}"{% if here.startswith('/problems') %} aria-current="page"{% endif %}>Practice</a>
-  {% if current_user %}<a href="{{ url_for('accounts.account') }}"{% if here.startswith('/account') %} aria-current="page"{% endif %}>{{ current_user.username }}</a>{% else %}<a href="{{ url_for('accounts.login') }}"{% if here.startswith('/login') or here.startswith('/signup') %} aria-current="page"{% endif %}>Log in</a>{% endif %}
+  {% if current_user %}<a href="{{ url_for('accounts.account') }}"{% if here.startswith('/account') %} aria-current="page"{% endif %}>{{ current_user.username }}</a>{% else %}<a href="{{ url_for('accounts.login') }}"{% if here.startswith('/login') %} aria-current="page"{% endif %}>Log in</a><a href="{{ url_for('accounts.signup') }}"{% if here.startswith('/signup') %} aria-current="page"{% endif %}>Sign up</a>{% endif %}
 </nav>
